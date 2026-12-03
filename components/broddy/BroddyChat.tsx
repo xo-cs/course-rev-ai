@@ -202,6 +202,14 @@ export function BroddyChat() {
                     {m.plans && <PlanCards plans={m.plans} />}
                     {m.teamFinder && <TeamFinder message={m} />}
                     {m.meeting && <MeetingSlots slots={m.meeting.slots} people={m.meeting.people} team={m.meeting.team} />}
+                    {m.ics && (
+                      <a href={m.ics.href} download className="mt-2 flex h-10 items-center justify-center gap-2 rounded-full bg-black px-4 text-[13px] font-semibold text-white hover:bg-neutral-800">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                        </svg>
+                        {m.ics.label}
+                      </a>
+                    )}
                   </Bubble>
                   {SHOW_VIA && m.role === "assistant" && m.via && <p className="ml-2 mt-0.5 text-[10px] text-neutral-400">via {m.via}</p>}
                   {m.role === "user" && messages.indexOf(m) === lastUserIdx && (

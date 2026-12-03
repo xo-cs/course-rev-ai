@@ -9,6 +9,7 @@ import type { Plan, PlanPrefs } from "@/lib/planner";
 import { planPreviewStore } from "@/lib/previewStore";
 import { clashesWith, findAllClashes } from "@/lib/schedule";
 import { showToast } from "@/lib/toast";
+import { semesterIcsHref } from "@/lib/icsLink";
 import { reactTari } from "@/lib/tariReaction";
 
 const OPTIONS = {
@@ -118,10 +119,20 @@ export function PlanCards({ plans }: { plans: Plan[] }) {
     skipped = [...new Set(skipped)];
     preview(null);
     setConfirming(null);
+    const added = entries.filter((e) => !skipped.includes(e.name));
+    const all = myCoursesStore.getAll();
     chatStore.say(
-      `Added Plan ${plan.id} (${plan.credits} credits) to My Courses${mode === "replace" ? ", replacing your previous plan" : ""}.${
+      `Added Plan ${plan.id} (${plan.credits} credits) to your calendar${mode === "replace" ? ", replacing your previous plan" : ""}.${
         skipped.length ? ` I skipped ${skipped.join(", ")} because ${skipped.length === 1 ? "it clashes" : "they clash"} with courses you kept.` : ""
-      }`,
+      } One tap to put it in your phone calendar too:`,
+      {
+        trace: [
+          { id: "a1", tool: "ask_approval", input: `Plan ${plan.id}`, status: "ok", result: `you tapped ${mode === "replace" ? "Accept" : "Keep and add"}` },
+          { id: "a2", tool: "calendar", input: `${added.length} section${added.length === 1 ? "" : "s"}`, status: skipped.length ? "retry" : "ok", result: skipped.length ? `saved; skipped ${skipped.length} clash${skipped.length === 1 ? "" : "es"}` : "saved to Calendar and My Courses" },
+          { id: "a3", tool: "export_ics", input: "16 weeks, Asia/Seoul", status: "ok", result: "ready to download" },
+        ],
+        ics: { href: semesterIcsHref(all), label: "Download .ics" },
+      },
     );
     // Plan accepted: Tari celebrates when the resulting timetable has zero clashes.
     reactTari(findAllClashes(myCoursesStore.getAll()).length ? "worried" : "celebrating", 5000);

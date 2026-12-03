@@ -37,6 +37,8 @@ export interface ChatMessage {
   /** "Find a meeting time for my team": teammate picker, then common free slots. */
   teamFinder?: { done?: boolean };
   meeting?: { slots: FreeSlot[]; people: string[]; team?: Teammate[] };
+  /** "One tap to your calendar": .ics download for what was just added. */
+  ics?: { href: string; label: string };
 }
 
 /** "Find a meeting time for my team", "when can my group meet", "팀플 시간", "время для встречи". */
@@ -118,7 +120,11 @@ export const chatStore = {
         const n = json.plans.length;
         chatStore.say(
           `Here ${n === 1 ? "is 1 plan" : `are ${n} plans`} with ${prefs.credits} credits, ${day}, all clash-free and built from the catalog. Hover or tap a plan to preview it on your calendar.`,
-          { plans: json.plans, trace: json.trace },
+          {
+            plans: json.plans,
+            // Slide 7: the calendar step is part of the trace, and nothing is saved before the student approves.
+            trace: [...(json.trace ?? []), { id: "cal", tool: "calendar", input: `${n} plan${n === 1 ? "" : "s"}`, status: "ok", result: "waiting for your approval: nothing saved yet" }],
+          },
         );
       } else chatStore.say(json.message || "I couldn't build a plan with those preferences. Try fewer credits or no day off.", { error: true, trace: json.trace });
     } catch {

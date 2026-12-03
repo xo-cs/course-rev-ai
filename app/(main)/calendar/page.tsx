@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IcsButton } from "@/components/calendar/IcsButton";
 import { WeekCalendar } from "@/components/calendar/WeekCalendar";
 import { PlanButton } from "@/components/courses/PlanButton";
 
@@ -15,6 +16,7 @@ export default function CalendarPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <PlanButton />
+          <IcsButton />
           <Link href="/courses" className="inline-flex h-11 items-center rounded-full border border-black px-5 text-sm font-semibold hover:bg-neutral-100">
             My Courses
           </Link>
