@@ -61,6 +61,12 @@ export async function moderateText(text: string, kind: keyof typeof CONTEXT = "r
       label: `moderate:${kind}`,
       system: `${REVIEW_POLICY}\n\nThe text below is ${CONTEXT[kind]}. Apply the same policy. For posts, replies and messages the usefulness part matters less: set useful true if it is a genuine, on-topic contribution.${
         kind === "message" ? " Casual chat between teammates is fine." : ""
+      }${
+        kind === "topic"
+          ? ' For this kind, "unrelated to the course" means unrelated to the reviewed place or club, and "specifics" are chosen from: "price", "hours", "location", "rules", "cleanliness", "noise", "food", "facilities", "time commitment", "people", "events", "tips". Useful = at least two of them with concrete detail.'
+          : kind !== "review"
+            ? ' For this kind, "unrelated to the course" means unrelated to campus or student life.'
+            : ""
       } Keep the kind tone: suggestions are a gentle rewrite, never a lecture.`,
       messages: [{ role: "user", text: `Text:\n"""${clean}"""\nTags: ${tags.join(", ") || "-"}` }],
       schema: SCHEMA,

@@ -25,6 +25,7 @@ import { sharedMode } from "@/lib/shared";
 import { NEGATIVE_TAGS, POSITIVE_TAGS } from "@/lib/tags";
 import type { Review, TypeGroup } from "@/lib/types";
 import { AiInsights } from "./AiInsights";
+import { ForumModeration } from "./ForumModeration";
 import { ReviewsTable } from "./ReviewsTable";
 
 export interface AdminCourse {
@@ -83,7 +84,7 @@ export function AdminDashboard({ courses, seedReviews, programs }: { courses: Ad
       reviewsStore.leaveAdmin();
     };
   }, []);
-  const [tab, setTab] = useState<"overview" | "reviews">("overview");
+  const [tab, setTab] = useState<"overview" | "reviews" | "forum">("overview");
   const [f, setF] = useState<Filters>({ program: "", year: "", type: "", semester: "", includeSample: true });
   const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }));
 
@@ -307,7 +308,7 @@ export function AdminDashboard({ courses, seedReviews, programs }: { courses: Ad
 
       {/* Tabs */}
       <div className="mt-6 flex gap-1 border-b border-neutral-200" role="tablist">
-        {(["overview", "reviews"] as const).map((t) => (
+        {(["overview", "reviews", "forum"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -316,12 +317,14 @@ export function AdminDashboard({ courses, seedReviews, programs }: { courses: Ad
             onClick={() => setTab(t)}
             className={`-mb-px h-11 border-b-2 px-4 text-[15px] font-semibold capitalize ${tab === t ? "border-black" : "border-transparent text-neutral-500 hover:text-black"}`}
           >
-            {t === "reviews" ? `Reviews (${scoped.length})` : "Overview"}
+            {t === "reviews" ? `Reviews (${scoped.length})` : t === "forum" ? "Forum" : "Overview"}
           </button>
         ))}
       </div>
 
-      {tab === "reviews" ? (
+      {tab === "forum" ? (
+        <ForumModeration />
+      ) : tab === "reviews" ? (
         <ReviewsTable reviews={scoped} courseById={courseById} hidden={hidden} reports={reports} />
       ) : (
         <div className="mt-6 space-y-6">

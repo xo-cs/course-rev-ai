@@ -18,7 +18,7 @@ const OVERLOADED = "I'm a bit overloaded, try again in a few seconds.";
 
 type Send = (e: ChatEvent) => void;
 
-function tracer(send: Send) {
+export function tracer(send: Send) {
   let n = 0;
   return async function step<T>(tool: string, input: string, fn: () => T | Promise<T>, summarize: (r: T) => { result: string; status?: TraceStep["status"] }) {
     const id = `s${++n}`;

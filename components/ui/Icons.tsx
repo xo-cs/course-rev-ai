@@ -33,6 +33,19 @@ export const IconCalendar = (p: P) => (
     <path d="M3.5 9.5h17M8 3v4M16 3v4" />
   </svg>
 );
+export const IconForum = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 5h12v8H9l-4 3.5V13H4z" />
+    <path d="M16 9h4v8h-1v3l-3.5-3H11v-2" />
+  </svg>
+);
+export const IconProjects = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="8" cy="9" r="3" />
+    <circle cx="16.5" cy="9" r="2.5" />
+    <path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M14.5 14.6c.6-.1 1.3-.1 2-.1 2.2 0 3.8 1.4 4.3 4.5" />
+  </svg>
+);
 export const IconSearch = (p: P) => (
   <svg {...base(p)}>
     <circle cx="11" cy="11" r="6.5" />
