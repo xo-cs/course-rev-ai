@@ -17,6 +17,16 @@ Course reviews for Woosong University students, plus **Tari**, an AI course budd
 
 > Sample data: every seed review is fictional and marked "Sample review". Course data comes from the Spring 2025 international HUB timetable.
 
+## Agent trace and self-correction
+
+Every Tari reply shows a collapsible list of the real steps that produced it (`lib/agent.ts`): `read_plan`, `get_course_reviews`, `search_courses`, `check_timetable`, `read_registration_notes`, `write_answer` (the LLM draft), `validate_proposals` (code validators in `lib/validators.ts`: clashes, remarks like "Freshman ONLY", the 21 credit limit, days off), `self_correct` (the model gets the validator feedback and rewrites, max 2 retries) and `verify_courses`. A final answer never contains an Add button that fails a validator. Tari's face follows the agent: thinking while tools run, worried when a check fails, relieved then happy when the fix passes, celebrating when a clash-free plan is accepted.
+
+## MCP server ("Tari anywhere")
+
+`/api/mcp` is a remote, read-only MCP server (Streamable HTTP, [`mcp-handler`](https://www.npmjs.com/package/mcp-handler) 2.x on MCP SDK v2). Tools: `search_courses`, `get_course_reviews`, `check_timetable`, `plan_semester`, `export_timetable_ics`. Stateless: nothing about the caller is stored; `.ics` files come from `/api/ics?s=course:section,...` (the sections live in the URL). Rate limited to 60 requests per minute per IP (in memory, per instance; demo grade). The `/mcp` page shows the URL to copy and how to connect.
+
+Test locally: `npx @modelcontextprotocol/inspector`, transport Streamable HTTP, URL `http://localhost:3000/api/mcp`. On Vercel, preview deployments are behind Vercel Authentication by default, so AI apps can only reach the MCP server on the production URL or on a preview with Deployment Protection turned off.
+
 ## Run locally
 
 ```bash

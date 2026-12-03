@@ -88,6 +88,9 @@ export function LeftNav() {
               <Link href="/qr" className="flex h-8 items-center text-[11px] font-medium text-neutral-500 underline underline-offset-2 hover:text-black">
                 Share
               </Link>
+              <Link href="/mcp" className="flex h-8 items-center text-[11px] font-medium text-neutral-500 underline underline-offset-2 hover:text-black">
+                MCP
+              </Link>
               <Link href="/admin" className="flex h-8 items-center text-[11px] font-medium text-neutral-500 underline underline-offset-2 hover:text-black">
                 Admin
               </Link>
