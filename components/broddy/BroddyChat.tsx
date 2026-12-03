@@ -10,6 +10,7 @@ import { CreditsEditor } from "./CreditsEditor";
 import { PlanCards, PlanPicker } from "./PlanWidgets";
 import { profileStore } from "@/lib/profileStore";
 import { MessageContent } from "./MessageContent";
+import { AgentTrace } from "./AgentTrace";
 import { LiveTari } from "@/components/tari/LiveTari";
 import { clearWelcome, useWelcome } from "@/lib/tariMood";
 
@@ -191,6 +192,7 @@ export function BroddyChat() {
                       // eslint-disable-next-line @next/next/no-img-element -- local data URL thumbnail
                       <img src={m.image} alt="Uploaded credits screenshot" className="-mx-1.5 -mt-0.5 mb-1.5 max-h-48 w-auto max-w-[calc(100%+0.75rem)] rounded-xl bg-white object-contain" />
                     )}
+                    {m.trace && <AgentTrace steps={m.trace} />}
                     {m.role === "assistant" ? <MessageContent text={m.text} refs={m.refs ?? {}} secs={m.secs ?? {}} /> : <p className="whitespace-pre-wrap">{m.text}</p>}
                     {m.credits && <CreditsEditor message={m} />}
                     {m.planPicker && <PlanPicker message={m} />}
@@ -371,9 +373,10 @@ function PendingBubble({ pending }: { pending: PendingReply }) {
     <div className="mb-3 flex items-end gap-2">
       <LiveTari crop="face" size={28} className="mb-0.5" />
       <div className="min-w-0 max-w-[min(85%,42rem)]">
-        {pending.text ? (
+        {pending.text || pending.trace?.length ? (
           <div className="tail-bot relative rounded-[18px] bg-neutral-100 px-3.5 py-2 text-[15px] leading-[1.4]">
-            <MessageContent text={pending.text} refs={pending.refs} secs={pending.secs} />
+            {pending.trace?.length ? <AgentTrace steps={pending.trace} live /> : null}
+            {pending.text && <MessageContent text={pending.text} refs={pending.refs} secs={pending.secs} />}
           </div>
         ) : (
           <div className="tail-bot relative flex h-9 items-center gap-1 rounded-[18px] bg-neutral-100 px-4" role="status" aria-label="Tari is typing">

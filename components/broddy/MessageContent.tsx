@@ -7,6 +7,7 @@ import { myCoursesStore, type MyCourse } from "@/lib/myCoursesStore";
 import { previewStore } from "@/lib/previewStore";
 import { clashesWith, describeClash } from "@/lib/schedule";
 import { showToast } from "@/lib/toast";
+import { reactTari } from "@/lib/tariReaction";
 import type { RefCourse, RefSection } from "@/lib/tokens";
 
 interface Refs {
@@ -158,6 +159,7 @@ function AddChip({ course, sec }: { course: RefCourse; sec: RefSection }) {
       addedAt: new Date().toISOString(),
     };
     myCoursesStore.add(entry);
+    reactTari(clashes.length ? "worried" : "happy", 3000);
     setConfirm(false);
     clear();
     showToast(`Added ${course.name} · ${sec.section}`, { href: "/calendar", text: "Calendar" });

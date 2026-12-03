@@ -1,6 +1,7 @@
 // Course / action tokens in Tari's replies: [[course-id]] and [[add:course-id:section]].
 // The server validates every token against the catalog while streaming (unknown ones are dropped),
 // which is the "no hallucinated courses" guarantee behind the Verified mark.
+import type { TraceStep } from "./trace";
 import type { Slot } from "./types";
 
 export interface RefCourse {
@@ -27,6 +28,7 @@ export type ChatEvent =
   | { t: "text"; v: string }
   | { t: "ref"; course: RefCourse }
   | { t: "sec"; section: RefSection }
+  | { t: "step"; step: TraceStep }
   | { t: "done" }
   | { t: "error"; v: string };
 

@@ -7,16 +7,9 @@ import { useEffect } from "react";
 import type { TariMood } from "@/components/tari/Tari";
 import { chatStore } from "./chatStore";
 import { createMemoryStore } from "./memoryStore";
+import { reactionStore } from "./tariReaction";
 
-const reaction = createMemoryStore<{ mood: TariMood; until: number } | null>(null);
-let timer: ReturnType<typeof setTimeout> | null = null;
-
-/** Show a mood for `ms` (then fall back to the default). */
-export function reactTari(mood: TariMood, ms = 3500) {
-  if (timer) clearTimeout(timer);
-  reaction.set({ mood, until: Date.now() + ms });
-  timer = setTimeout(() => reaction.set(null), ms);
-}
+export { reactTari } from "./tariReaction";
 
 // ---------- welcome back ----------
 export interface Welcome {
@@ -52,13 +45,13 @@ export const clearWelcome = () => welcome.get() && welcome.set(null);
 export const useWelcome = () => welcome.useValue();
 
 export function useTariMood(): TariMood {
-  const r = reaction.useValue();
+  const r = reactionStore.useValue();
   const pending = chatStore.usePending();
   const w = welcome.useValue();
   useEffect(() => {
     checkWelcomeBack();
   }, []);
-  if (r) return r.mood; // cleared by its timer
+  if (r) return r; // cleared by its timer
   if (pending) return "thinking";
   if (w) return w.mood;
   return "idle";

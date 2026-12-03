@@ -41,7 +41,7 @@ export interface Plan {
   days: Day[];
   tradeoff: string;
 }
-export type PlanResult = { ok: true; plans: Plan[] } | { ok: false; message: string };
+export type PlanResult = ({ ok: true; plans: Plan[] } | { ok: false; message: string }) & { candidates?: number; courses?: number };
 
 const totals = totalsByCourse(seedReviews);
 const DAY_ORDER: Day[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -95,6 +95,7 @@ export function buildPlans(input: PlannerInput): PlanResult {
     for (const s of c.sections.filter((s) => sectionAllowed(s, year, prefs.dayOff))) cands.push({ course: c, section: s, credits: c.credits!, q, w, score });
   }
   cands.sort((a, b) => b.score - a.score);
+  const stats = { candidates: cands.length, courses: new Set(cands.map((c) => c.course.id)).size };
 
   // Greedy fill to the target, skipping clashes. Different seeds give distinct plans.
   const fill = (banned: Set<string>) => {
@@ -142,12 +143,13 @@ export function buildPlans(input: PlannerInput): PlanResult {
             ? `try the balanced style`
             : `set your major and year in your profile, or try fewer credits`;
     return {
+      ...stats,
       ok: false,
       message: `I couldn't build a clash-free plan with exactly ${prefs.credits} credits (the best I found had ${best}). To get a plan, ${tip}.`,
     };
   }
   addTradeoffs(plans);
-  return { ok: true, plans };
+  return { ...stats, ok: true, plans };
 }
 
 function toPlan(chosen: Cand[], total: number, i: number): Plan {

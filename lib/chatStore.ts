@@ -11,6 +11,8 @@ import type { CreditCategory } from "./credits";
 import { ImageCheckError, prepareScreenshot } from "./imageUtils";
 import type { Plan, PlanPrefs } from "./planner";
 import type { ChatEvent, RefCourse, RefSection } from "./tokens";
+import type { TraceStep } from "./trace";
+import { reactTari, reactTariSequence } from "./tariReaction";
 
 export interface ChatMessage {
   id: string;
@@ -28,6 +30,8 @@ export interface ChatMessage {
   /** "Plan my semester": preference picker, then plan cards. */
   planPicker?: Partial<PlanPrefs> & { done?: boolean };
   plans?: Plan[];
+  /** Agent steps that produced this reply (collapsible trace above the answer). */
+  trace?: TraceStep[];
 }
 
 /** Parses "Plan my semester, 15 credits, no Friday, balanced". */
@@ -49,6 +53,13 @@ export interface PendingReply {
   refs: Record<string, RefCourse>;
   secs: Record<string, RefSection>;
   via?: string;
+  trace?: TraceStep[];
+}
+
+/** Insert or update a step by id. */
+function upsertStep(trace: TraceStep[] = [], s: TraceStep) {
+  const i = trace.findIndex((x) => x.id === s.id);
+  return i < 0 ? [...trace, s] : trace.map((x, j) => (j === i ? s : x));
 }
 
 export type ChatPage = "reviews" | "course" | "courses" | "calendar" | "other";
@@ -92,15 +103,15 @@ export const chatStore = {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ profile, prefs, exclude }),
       });
-      const json = (await res.json()) as { ok: boolean; plans?: Plan[]; message?: string };
+      const json = (await res.json()) as { ok: boolean; plans?: Plan[]; message?: string; trace?: TraceStep[] };
       pending.set(null);
       if (json.ok && json.plans?.length) {
         const n = json.plans.length;
         chatStore.say(
           `Here ${n === 1 ? "is 1 plan" : `are ${n} plans`} with ${prefs.credits} credits, ${day}, all clash-free and built from the catalog. Hover or tap a plan to preview it on your calendar.`,
-          { plans: json.plans },
+          { plans: json.plans, trace: json.trace },
         );
-      } else chatStore.say(json.message || "I couldn't build a plan with those preferences. Try fewer credits or no day off.", { error: true });
+      } else chatStore.say(json.message || "I couldn't build a plan with those preferences. Try fewer credits or no day off.", { error: true, trace: json.trace });
     } catch {
       pending.set(null);
       chatStore.say("Something went wrong building plans. Try again in a moment.", { error: true });
@@ -166,8 +177,10 @@ export const chatStore = {
     const messages = history.get().slice(-12).map((m) => ({ role: m.role, text: m.text }));
 
     controller = new AbortController();
-    const reply: PendingReply = { text: "", refs: {}, secs: {} };
+    const reply: PendingReply = { text: "", refs: {}, secs: {}, trace: [] };
     let failed = false;
+    let hadFail = false;
+    let fixed = false;
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -199,6 +212,17 @@ export const chatStore = {
           else if (ev.t === "ref") reply.refs = { ...reply.refs, [ev.course.id]: ev.course };
           else if (ev.t === "sec") reply.secs = { ...reply.secs, [`${ev.section.courseId}:${ev.section.section}`]: ev.section };
           else if (ev.t === "meta") reply.via = ev.model;
+          else if (ev.t === "step") {
+            reply.trace = upsertStep(reply.trace, ev.step);
+            // Tari's face follows the agent: worried on a failed check, relieved when the fix passes.
+            if (ev.step.status === "fail" && ev.step.tool === "validate_proposals") {
+              hadFail = true;
+              reactTari("worried", 60_000);
+            } else if (ev.step.status === "ok" && ev.step.tool === "validate_proposals" && hadFail) {
+              fixed = true;
+              reactTari("relieved", 60_000);
+            }
+          }
           else if (ev.t === "error") {
             reply.text = ev.v;
             failed = true;
@@ -214,12 +238,14 @@ export const chatStore = {
       controller = null;
     }
     pending.set(null);
+    if (failed || (hadFail && !fixed)) reactTari("worried", 2500);
+    else reactTariSequence(hadFail ? [["relieved", 1400], ["happy", 2600]] : [["happy", 2600]]);
     if (!reply.text.trim()) {
       reply.text = "Hmm, I lost my train of thought. Could you ask that again?";
       failed = true;
     }
     history.set((h) =>
-      [...h, { id: uid(), role: "assistant" as const, text: reply.text, at: Date.now(), refs: reply.refs, secs: reply.secs, via: reply.via, error: failed }].slice(
+      [...h, { id: uid(), role: "assistant" as const, text: reply.text, at: Date.now(), refs: reply.refs, secs: reply.secs, via: reply.via, error: failed, trace: reply.trace?.length ? reply.trace : undefined }].slice(
         -MAX_STORED,
       ),
     );

@@ -166,3 +166,14 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* Agent trace: the little clock hand in a running step. */
+@keyframes trace-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.trace-spin {
+  transform-origin: 5px 5px;
+  animation: trace-spin 0.9s linear infinite;
+}

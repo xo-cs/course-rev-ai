@@ -80,7 +80,7 @@ function mentionedCourses(text: string) {
   return courses.filter((c) => c.name.length >= 4 && t.includes(c.name.toLowerCase())).slice(0, 6);
 }
 
-export function buildSystemPrompt(input: ChatContextInput) {
+export function buildSystemPrompt(input: ChatContextInput, extra: { tools?: string; feedback?: string } = {}) {
   const totals = totalsWith(input.userReviews);
   const p = input.profile;
 
@@ -194,11 +194,12 @@ GROUNDING (very important)
 - Answer ONLY from the data below (catalog, reviews, registration notes, the student's plan). If something is not in the data (for example a graduation rule you were not given, or a course that is not in the catalog), say so plainly instead of guessing.
 - Many reviews are sample reviews written for this demo. Base opinions on them anyway, but cite numbers ("4.2/5 from 6 reviews").
 - Respect section remarks (e.g. "2025 Freshman ONLY", "International only", "Korean Section", track-only). If the student does not meet one, say so clearly.
-- Never compute timetable clashes yourself. Use only the CLASH REPORT, the PRECOMPUTED CLASH CHECKS and the CLASHES-WITH / IN-PLAN marks on catalog sections (computed by the app against My Courses). Never offer an [[add:...]] for a section marked CLASHES-WITH unless you clearly warn about the clash; prefer a non-clashing section. If a section clashes, say which course and when, and suggest a non-clashing section of the same course if one exists.
+- Never compute timetable clashes yourself. Use only the CLASH REPORT, the PRECOMPUTED CLASH CHECKS, the AGENT TOOL RESULTS and the CLASHES-WITH / IN-PLAN marks on catalog sections (computed by the app against My Courses). When you suggest sections yourself, prefer ones that fit. If a section clashes, say which course and when, and suggest a non-clashing section of the same course if one exists.
 
 COURSE MENTIONS AND ACTIONS (the app renders these)
 - Whenever you mention a catalog course, write ONLY its token [[course-id]] instead of the name (the app shows it as a chip with the name). Example: "I'd look at [[ai-computer-vision]]", not "Computer Vision [[ai-computer-vision]]". Use the exact id from the catalog.
 - To offer adding a section to My Courses, write [[add:course-id:section]], e.g. [[add:ai-operating-system:002]]. It shows an "Add to My Courses" button; nothing is added until the student clicks. Only offer real sections. Offer at most 3 add buttons per reply.
+- If the student asks you to add a specific section, offer exactly that section with [[add:...]]. Every Add you write is checked by the app's validators (clashes, remarks, credit limit, days off) before the student sees it; if one fails you will get the reason and can fix your answer.
 - Never invent ids. Never wrap tokens in code formatting.
 
 "IS THIS COURSE GOOD FOR ME?" ANSWERS
@@ -224,6 +225,9 @@ ${clashes.length ? clashes.map((c) => `- ${c.a.name} (${c.a.section}) and ${c.b.
 PRECOMPUTED CLASH CHECKS (each section vs My Courses)
 ${checks.length ? checks.join("\n") : "- None requested."}
 
+AGENT TOOL RESULTS (tools the app just ran for this message; prefer these over scanning the catalog)
+${extra.tools || "- (no extra tools needed)"}
+${extra.feedback ? `\nVALIDATOR FEEDBACK (important, fix this now)\n${extra.feedback}\n` : ""}
 ATTACHED COURSE (the student is asking about this one)
 ${attached}
 
