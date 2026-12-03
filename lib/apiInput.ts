@@ -23,6 +23,7 @@ export function cleanProfile(v: unknown): Profile & { remainingCredits: number |
     program: str(p.program, 80) || null,
     year: num(p.year, 1, 6),
     remainingCredits: num(p.remainingCredits, 0, 300),
+    language: p.language === "en" || p.language === "ko" || p.language === "ru" ? p.language : "auto",
   };
 }
 

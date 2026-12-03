@@ -88,6 +88,34 @@ export function ProfileFields({
           })}
         </div>
       </fieldset>
+      <fieldset>
+        <legend className="mb-1.5 block text-[15px] font-semibold">Tari replies in</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {(
+            [
+              ["auto", "Auto"],
+              ["en", "English"],
+              ["ko", "한국어"],
+              ["ru", "Русский"],
+            ] as const
+          ).map(([v, label]) => {
+            const on = (draft.language ?? "auto") === v;
+            return (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={on}
+                lang={v === "ko" ? "ko" : v === "ru" ? "ru" : undefined}
+                onClick={() => setDraft({ ...draft, language: v })}
+                className={`h-11 rounded-xl border text-[15px] font-medium transition-colors ${on ? "border-black bg-black text-white" : "border-neutral-300 hover:border-black"}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-1.5 text-xs text-neutral-500">Auto matches the language of your message. Course names stay as in the catalog.</p>
+      </fieldset>
     </div>
   );
 }

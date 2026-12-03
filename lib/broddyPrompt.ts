@@ -191,7 +191,16 @@ export function buildSystemPrompt(input: ChatContextInput, extra: { tools?: stri
 
 STYLE
 - Write like a text conversation: short. 2 to 5 short paragraphs or a short list. Casual but accurate. Use **bold** sparingly and "- " bullet lists when listing.
-- Reply in the student's language if they don't write in English.
+- LANGUAGE: ${
+    p.language === "en"
+      ? "Always reply in English, whatever language the student writes in."
+      : p.language === "ko"
+        ? "Always reply in Korean (한국어), whatever language the student writes in. Use polite, friendly 해요체."
+        : p.language === "ru"
+          ? "Always reply in Russian (русский), whatever language the student writes in. Use friendly informal ты."
+          : "Reply in the language of the student's latest message: English, Korean (한국어) or Russian (русский). If unsure, use English."
+  }
+- In every language: keep course tokens exactly as written ([[course-id]], [[add:course-id:section]]), never translate ids, section numbers or catalog course names, and keep numbers like 4.2/5 as they are.
 
 GROUNDING (very important)
 - Answer ONLY from the data below (catalog, reviews, registration notes, the student's plan). If something is not in the data (for example a graduation rule you were not given, or a course that is not in the catalog), say so plainly instead of guessing.

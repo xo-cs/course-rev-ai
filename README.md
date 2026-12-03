@@ -31,6 +31,10 @@ Points reward useful information, never a good or bad rating (`lib/pointsStore.t
 - Points show in the profile chip; the profile has a "How points work" note. Tari looks proud when points are earned.
 - At **30 points** the student can personalize Tari with their surname ("Hyun Tari"), used in the chat header and greetings.
 
+## Languages
+
+Tari replies in English, Korean or Russian. Profile setting: **Auto** (match the student's message), English, 한국어 or Русский. Course names stay as in the catalog and course chips / Add buttons keep working in every language. The UI stays in English.
+
 ## MCP server ("Tari anywhere")
 
 `/api/mcp` is a remote, read-only MCP server (Streamable HTTP, [`mcp-handler`](https://www.npmjs.com/package/mcp-handler) 2.x on MCP SDK v2). Tools: `search_courses`, `get_course_reviews`, `check_timetable`, `plan_semester`, `export_timetable_ics`. Stateless: nothing about the caller is stored; `.ics` files come from `/api/ics?s=course:section,...` (the sections live in the URL). Rate limited to 60 requests per minute per IP (in memory, per instance; demo grade). The `/mcp` page shows the URL to copy and how to connect.
