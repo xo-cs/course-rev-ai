@@ -10,6 +10,11 @@ import { CreditsEditor } from "./CreditsEditor";
 import { PlanCards, PlanPicker } from "./PlanWidgets";
 import { profileStore } from "@/lib/profileStore";
 import { MessageContent } from "./MessageContent";
+import { AgentTrace } from "./AgentTrace";
+import { MeetingSlots, TeamFinder } from "./TeamFinder";
+import { LiveTari } from "@/components/tari/LiveTari";
+import { clearWelcome, useWelcome } from "@/lib/tariMood";
+import { useTariName } from "@/lib/tariName";
 
 const SHOW_VIA = process.env.NODE_ENV === "development";
 const GAP_MS = 10 * 60 * 1000;
@@ -25,8 +30,8 @@ function pageOf(pathname: string): ChatPage {
 const SUGGESTIONS: Record<ChatPage, string[]> = {
   course: ["Is this course good for me?", "Summarize the reviews", "Compare with a similar course"],
   reviews: ["Plan my semester", "Is this course good for me?", "Summarize the reviews"],
-  courses: ["Plan my semester", "Am I taking too many credits?", "What else should I take?"],
-  calendar: ["Plan my semester", "Do I have clashes?", "Find a course for my free Friday"],
+  courses: ["Plan my semester", "Find a meeting time for my team", "Am I taking too many credits?", "What else should I take?"],
+  calendar: ["Plan my semester", "Do I have clashes?", "Find a meeting time for my team", "Find a course for my free Friday"],
   other: ["What does a Focus course mean?"],
 };
 
@@ -50,6 +55,8 @@ export function BroddyChat() {
   const pageCourse = pageCourseStore.useValue();
   const dismissed = dismissedContextStore.useValue();
   const focusTick = broddyFocusStore.useValue();
+  const welcome = useWelcome();
+  const tariName = useTariName();
   const { openProfile } = useShell();
   const [draft, setDraft] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -70,7 +77,7 @@ export function BroddyChat() {
   const logRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
-  // What Broddy is looking at (removable chip).
+  // What Tari is looking at (removable chip).
   const context =
     dismissed === pathname
       ? null
@@ -82,7 +89,7 @@ export function BroddyChat() {
             ? { label: "My calendar", courseId: null }
             : null;
 
-  // Focus the input when asked (Ask Broddy buttons).
+  // Focus the input when asked (Ask Tari buttons).
   useEffect(() => {
     if (focusTick) inputRef.current?.focus({ preventScroll: true });
   }, [focusTick]);
@@ -104,6 +111,7 @@ export function BroddyChat() {
   function send(text: string) {
     if (!text.trim() || pending) return;
     stickToBottom.current = true;
+    clearWelcome();
     setDraft("");
     void chatStore.send(text, { page, courseId: context?.courseId ?? null });
   }
@@ -125,24 +133,32 @@ export function BroddyChat() {
         ref={logRef}
         role="log"
         aria-live="polite"
-        aria-label="Conversation with Broddy"
+        aria-label="Conversation with Tari"
         onScroll={(e) => {
           const el = e.currentTarget;
           stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
         }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 pt-4"
       >
+        {/* Empty chat: big Tari */}
+        {messages.length === 0 && !pending && (
+          <div className="mb-4 mt-2 flex flex-col items-center text-center">
+            <LiveTari size={132} title="Tari" />
+          </div>
+        )}
         {/* Greeting (not stored) */}
         <Group role="assistant">
           <Bubble role="assistant" last>
-            {needsProfile ? (
+            {welcome && messages.length === 0 ? (
+              <p>{welcome.line.replace(/\*/g, "")}</p>
+            ) : needsProfile ? (
               <p>
-                Hey{profile.name ? ` ${profile.name}` : ""}! I&apos;m Broddy, your course buddy. I read the course catalog and student reviews so
+                Hey{profile.name ? ` ${profile.name}` : ""}! I&apos;m {tariName}, your course buddy. I read the course catalog and student reviews so
                 you don&apos;t have to. What&apos;s your major and year?
               </p>
             ) : (
               <p>
-                Hi {profile.name || "there"}! Ask me about any course, what students think of it, or whether it fits your timetable.
+                Hi {profile.name || "there"}!{tariName !== "Tari" ? ` ${tariName} here.` : ""} Ask me about any course, what students think of it, or whether it fits your timetable.
               </p>
             )}
           </Bubble>
@@ -179,10 +195,13 @@ export function BroddyChat() {
                       // eslint-disable-next-line @next/next/no-img-element -- local data URL thumbnail
                       <img src={m.image} alt="Uploaded credits screenshot" className="-mx-1.5 -mt-0.5 mb-1.5 max-h-48 w-auto max-w-[calc(100%+0.75rem)] rounded-xl bg-white object-contain" />
                     )}
+                    {m.trace && <AgentTrace steps={m.trace} />}
                     {m.role === "assistant" ? <MessageContent text={m.text} refs={m.refs ?? {}} secs={m.secs ?? {}} /> : <p className="whitespace-pre-wrap">{m.text}</p>}
                     {m.credits && <CreditsEditor message={m} />}
                     {m.planPicker && <PlanPicker message={m} />}
                     {m.plans && <PlanCards plans={m.plans} />}
+                    {m.teamFinder && <TeamFinder message={m} />}
+                    {m.meeting && <MeetingSlots slots={m.meeting.slots} people={m.meeting.people} />}
                   </Bubble>
                   {SHOW_VIA && m.role === "assistant" && m.via && <p className="ml-2 mt-0.5 text-[10px] text-neutral-400">via {m.via}</p>}
                   {m.role === "user" && messages.indexOf(m) === lastUserIdx && (
@@ -193,6 +212,14 @@ export function BroddyChat() {
             </Group>
           </div>
         ))}
+
+        {/* Welcome back (with history): big sleepy / sad Tari, then a friendly line */}
+        {welcome && messages.length > 0 && !pending && (
+          <div className="my-4 flex animate-fade-up flex-col items-center gap-2 text-center">
+            <LiveTari size={112} title="Tari" />
+            <p className="max-w-[18rem] rounded-[18px] bg-neutral-100 px-3.5 py-2 text-[15px] leading-[1.4]">{welcome.line.replace(/\*/g, "")}</p>
+          </div>
+        )}
 
         {pending && <PendingBubble pending={pending} />}
       </div>
@@ -260,7 +287,7 @@ export function BroddyChat() {
                 type="button"
                 onClick={() => dismissedContextStore.set(pathname)}
                 className="flex size-6 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-200 hover:text-black"
-                aria-label={`Remove ${context.label} from Broddy's context`}
+                aria-label={`Remove ${context.label} from Tari's context`}
               >
                 <IconClose width={14} height={14} />
               </button>
@@ -292,8 +319,8 @@ export function BroddyChat() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Message Broddy"
-              aria-label="Message Broddy"
+              placeholder="Message Tari"
+              aria-label="Message Tari"
               enterKeyHint="send"
               className="max-h-[132px] min-w-0 flex-1 resize-none bg-transparent py-1.5 text-base leading-6 outline-none placeholder:text-neutral-400 focus-visible:outline-none lg:text-[15px]"
             />
@@ -327,7 +354,7 @@ function groupMessages(messages: ChatMessage[]) {
 function Group({ role, children }: { role: ChatMessage["role"]; children: React.ReactNode }) {
   return (
     <div className={`mb-3 flex items-end gap-2 ${role === "user" ? "justify-end" : ""}`}>
-      {role === "assistant" && <BroddyAvatar size={26} className="mb-0.5" />}
+      {role === "assistant" && <BroddyAvatar size={28} className="mb-0.5" />}
       <div className={`flex min-w-0 max-w-[min(85%,42rem)] flex-col gap-0.5 ${role === "user" ? "items-end" : "items-start"}`}>{children}</div>
     </div>
   );
@@ -349,14 +376,15 @@ function Bubble({ role, last, children }: { role: ChatMessage["role"]; last: boo
 function PendingBubble({ pending }: { pending: PendingReply }) {
   return (
     <div className="mb-3 flex items-end gap-2">
-      <BroddyAvatar size={26} className="mb-0.5" />
+      <LiveTari crop="face" size={28} className="mb-0.5" />
       <div className="min-w-0 max-w-[min(85%,42rem)]">
-        {pending.text ? (
+        {pending.text || pending.trace?.length ? (
           <div className="tail-bot relative rounded-[18px] bg-neutral-100 px-3.5 py-2 text-[15px] leading-[1.4]">
-            <MessageContent text={pending.text} refs={pending.refs} secs={pending.secs} />
+            {pending.trace?.length ? <AgentTrace steps={pending.trace} live /> : null}
+            {pending.text && <MessageContent text={pending.text} refs={pending.refs} secs={pending.secs} />}
           </div>
         ) : (
-          <div className="tail-bot relative flex h-9 items-center gap-1 rounded-[18px] bg-neutral-100 px-4" role="status" aria-label="Broddy is typing">
+          <div className="tail-bot relative flex h-9 items-center gap-1 rounded-[18px] bg-neutral-100 px-4" role="status" aria-label="Tari is typing">
             {[0, 1, 2].map((i) => (
               <span key={i} className="typing-dot size-2 rounded-full bg-neutral-400" style={{ animationDelay: `${i * 150}ms` }} />
             ))}

@@ -35,7 +35,7 @@ export function QrView() {
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <p className="text-center font-mono text-[clamp(1.1rem,3.2vw,2.75rem)] font-semibold tracking-tight [overflow-wrap:anywhere]">{shown}</p>
-      <p className="text-[clamp(0.9rem,1.6vw,1.25rem)] text-neutral-600">Scan to read course reviews and chat with Broddy</p>
+      <p className="text-[clamp(0.9rem,1.6vw,1.25rem)] text-neutral-600">Scan to read course reviews and chat with Tari</p>
     </main>
   );
 }

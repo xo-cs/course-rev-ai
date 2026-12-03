@@ -1,4 +1,4 @@
-// Shared schedule / clash logic. Used by Add buttons, My Courses, Calendar and Broddy.
+// Shared schedule / clash logic. Used by Add buttons, My Courses, Calendar and Tari.
 // Pure functions only (safe on server and client).
 import type { Day, Slot } from "./types";
 

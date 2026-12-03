@@ -7,8 +7,9 @@ import { chatStore, type ChatMessage } from "@/lib/chatStore";
 import { myCoursesStore } from "@/lib/myCoursesStore";
 import type { Plan, PlanPrefs } from "@/lib/planner";
 import { planPreviewStore } from "@/lib/previewStore";
-import { clashesWith } from "@/lib/schedule";
+import { clashesWith, findAllClashes } from "@/lib/schedule";
 import { showToast } from "@/lib/toast";
+import { reactTari } from "@/lib/tariReaction";
 
 const OPTIONS = {
   credits: [12, 15, 18, 21],
@@ -122,6 +123,8 @@ export function PlanCards({ plans }: { plans: Plan[] }) {
         skipped.length ? ` I skipped ${skipped.join(", ")} because ${skipped.length === 1 ? "it clashes" : "they clash"} with courses you kept.` : ""
       }`,
     );
+    // Plan accepted: Tari celebrates when the resulting timetable has zero clashes.
+    reactTari(findAllClashes(myCoursesStore.getAll()).length ? "worried" : "celebrating", 5000);
     showToast(`Plan ${plan.id} added`, { href: "/courses", text: "My Courses" });
     closeBroddySheet(); // phones: show the calendar right away
     router.push("/calendar");

@@ -100,4 +100,8 @@ export interface Profile {
   year: number | null;
   /** Graduation credits confirmed from a screenshot (Phase 6). */
   credits?: import("./credits").CreditsProgress | null;
+  /** Unlocked at 30 points: Tari takes this surname ("Hyun Tari"). */
+  tariSurname?: string | null;
+  /** Tari's reply language: auto = match the student's message. */
+  language?: "auto" | "en" | "ko" | "ru";
 }

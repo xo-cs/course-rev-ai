@@ -1,7 +1,8 @@
 import { cleanProfile, cleanReviews, str } from "@/lib/apiInput";
-import { buildSystemPrompt, type ChatContextInput } from "@/lib/broddyPrompt";
+import { runAgent } from "@/lib/agent";
+import type { ChatContextInput } from "@/lib/broddyPrompt";
 import { getCourse, seedReviews } from "@/lib/catalog";
-import { LlmUnavailableError, streamText, type LlmMessage } from "@/lib/llm";
+import type { LlmMessage } from "@/lib/llm";
 import { totalsByCourse } from "@/lib/stats";
 import { createTokenFilter, type ChatEvent } from "@/lib/tokens";
 
@@ -37,8 +38,8 @@ export async function POST(req: Request) {
       .map((m: { courseId?: unknown; section?: unknown }) => ({ courseId: str(m?.courseId, 200), section: str(m?.section, 10) })),
     userReviews: cleanReviews(body.userReviews),
     latestMessage: messages[messages.length - 1].text,
+    tariName: /^[\p{L} .'-]{0,30} ?Tari$/u.test(str(body.tariName, 40)) ? str(body.tariName, 40) : "Tari",
   };
-  const system = buildSystemPrompt(input);
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -77,18 +78,21 @@ export async function POST(req: Request) {
       });
 
       try {
-        for await (const ev of streamText({ label: "chat", system, messages })) {
-          if (ev.type === "provider") send({ t: "meta", provider: ev.provider, model: ev.model });
-          else {
-            const out = filter.push(ev.text);
+        const answer = await runAgent(input, messages, send);
+        if (answer != null) {
+          // Stream the validated answer in small pieces so it still types out.
+          const pieces = answer.match(/\S+\s*|\s+/g) ?? [];
+          for (let i = 0; i < pieces.length; i += 4) {
+            const out = filter.push(pieces.slice(i, i + 4).join(""));
             if (out) send({ t: "text", v: out });
+            await new Promise((r) => setTimeout(r, 12));
           }
+          const rest = filter.flush();
+          if (rest) send({ t: "text", v: rest });
+          send({ t: "done" });
         }
-        const rest = filter.flush();
-        if (rest) send({ t: "text", v: rest });
-        send({ t: "done" });
       } catch (e) {
-        if (!(e instanceof LlmUnavailableError)) console.error("[broddy] chat failed", e);
+        console.error("[tari] chat failed", e);
         send({ t: "error", v: OVERLOADED });
       } finally {
         controller.close();

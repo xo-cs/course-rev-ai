@@ -1,6 +1,6 @@
 "use client";
 
-// Broddy chat state. History is persisted in localStorage; the reply being streamed lives in memory.
+// Tari chat state. History is persisted in localStorage; the reply being streamed lives in memory.
 // Both the desktop panel and the phone sheet render from these stores, so they stay in sync.
 import { createLocalStore } from "./localStore";
 import { createMemoryStore } from "./memoryStore";
@@ -11,6 +11,10 @@ import type { CreditCategory } from "./credits";
 import { ImageCheckError, prepareScreenshot } from "./imageUtils";
 import type { Plan, PlanPrefs } from "./planner";
 import type { ChatEvent, RefCourse, RefSection } from "./tokens";
+import type { TraceStep } from "./trace";
+import type { FreeSlot } from "./groupSchedule";
+import { reactTari, reactTariSequence } from "./tariReaction";
+import { getTariName } from "./tariName";
 
 export interface ChatMessage {
   id: string;
@@ -28,7 +32,16 @@ export interface ChatMessage {
   /** "Plan my semester": preference picker, then plan cards. */
   planPicker?: Partial<PlanPrefs> & { done?: boolean };
   plans?: Plan[];
+  /** Agent steps that produced this reply (collapsible trace above the answer). */
+  trace?: TraceStep[];
+  /** "Find a meeting time for my team": teammate picker, then common free slots. */
+  teamFinder?: { done?: boolean };
+  meeting?: { slots: FreeSlot[]; people: string[] };
 }
+
+/** "Find a meeting time for my team", "when can my group meet", "팀플 시간", "время для встречи". */
+export const isTeamMeetingRequest = (t: string) =>
+  /meeting time|time to meet|when can (my|our) (team|group)|team ?meeting|group (project|meeting)|meet with my (team|group)|팀플|팀 회의|모임 시간|встреч[аиу]|время для команды/i.test(t);
 
 /** Parses "Plan my semester, 15 credits, no Friday, balanced". */
 export function parsePlanRequest(text: string): Partial<PlanPrefs> | null {
@@ -49,6 +62,13 @@ export interface PendingReply {
   refs: Record<string, RefCourse>;
   secs: Record<string, RefSection>;
   via?: string;
+  trace?: TraceStep[];
+}
+
+/** Insert or update a step by id. */
+function upsertStep(trace: TraceStep[] = [], s: TraceStep) {
+  const i = trace.findIndex((x) => x.id === s.id);
+  return i < 0 ? [...trace, s] : trace.map((x, j) => (j === i ? s : x));
 }
 
 export type ChatPage = "reviews" | "course" | "courses" | "calendar" | "other";
@@ -64,7 +84,7 @@ export const chatStore = {
   useMessages: () => history.useValue(),
   usePending: () => pending.useValue(),
 
-  /** Add a message without calling the chat API (local Broddy replies). */
+  /** Add a message without calling the chat API (local Tari replies). */
   say(text: string, extra: Partial<ChatMessage> = {}) {
     history.set((h) => [...h, { id: uid(), role: "assistant" as const, text, at: Date.now(), ...extra }].slice(-MAX_STORED));
   },
@@ -73,7 +93,7 @@ export const chatStore = {
     history.set((h) => h.map((m) => (m.id === id ? { ...m, ...patch } : m)));
   },
 
-  /** Start "Plan my semester": Broddy asks 3 quick preferences (prefilled from free text). */
+  /** Start "Plan my semester": Tari asks 3 quick preferences (prefilled from free text). */
   startPlanning(prefill: Partial<PlanPrefs> = {}) {
     chatStore.say("Let's plan your semester! Pick three quick preferences and I'll build clash-free plans from the catalog.", { planPicker: prefill });
   },
@@ -92,15 +112,15 @@ export const chatStore = {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ profile, prefs, exclude }),
       });
-      const json = (await res.json()) as { ok: boolean; plans?: Plan[]; message?: string };
+      const json = (await res.json()) as { ok: boolean; plans?: Plan[]; message?: string; trace?: TraceStep[] };
       pending.set(null);
       if (json.ok && json.plans?.length) {
         const n = json.plans.length;
         chatStore.say(
           `Here ${n === 1 ? "is 1 plan" : `are ${n} plans`} with ${prefs.credits} credits, ${day}, all clash-free and built from the catalog. Hover or tap a plan to preview it on your calendar.`,
-          { plans: json.plans },
+          { plans: json.plans, trace: json.trace },
         );
-      } else chatStore.say(json.message || "I couldn't build a plan with those preferences. Try fewer credits or no day off.", { error: true });
+      } else chatStore.say(json.message || "I couldn't build a plan with those preferences. Try fewer credits or no day off.", { error: true, trace: json.trace });
     } catch {
       pending.set(null);
       chatStore.say("Something went wrong building plans. Try again in a moment.", { error: true });
@@ -150,6 +170,13 @@ export const chatStore = {
   async send(text: string, ctx: { page: ChatPage; courseId?: string | null }) {
     const clean = text.trim();
     if (!clean || pending.get()) return;
+    if (isTeamMeetingRequest(clean)) {
+      history.set((h) => [...h, { id: uid(), role: "user" as const, text: clean, at: Date.now() }].slice(-MAX_STORED));
+      chatStore.say("Let's find a time your whole team is free. Pick teammates (or paste their share codes from My Courses) and I'll compare everyone's timetable in code.", {
+        teamFinder: {},
+      });
+      return;
+    }
     const plan = parsePlanRequest(clean);
     if (plan) {
       history.set((h) => [...h, { id: uid(), role: "user" as const, text: clean, at: Date.now() }].slice(-MAX_STORED));
@@ -166,8 +193,10 @@ export const chatStore = {
     const messages = history.get().slice(-12).map((m) => ({ role: m.role, text: m.text }));
 
     controller = new AbortController();
-    const reply: PendingReply = { text: "", refs: {}, secs: {} };
+    const reply: PendingReply = { text: "", refs: {}, secs: {}, trace: [] };
     let failed = false;
+    let hadFail = false;
+    let fixed = false;
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -176,6 +205,7 @@ export const chatStore = {
         body: JSON.stringify({
           messages,
           profile: profileStore.get(),
+          tariName: getTariName(),
           page: ctx.page,
           courseId: ctx.courseId ?? null,
           myCourses: myCourses.map((m) => ({ courseId: m.courseId, section: m.section })),
@@ -199,6 +229,17 @@ export const chatStore = {
           else if (ev.t === "ref") reply.refs = { ...reply.refs, [ev.course.id]: ev.course };
           else if (ev.t === "sec") reply.secs = { ...reply.secs, [`${ev.section.courseId}:${ev.section.section}`]: ev.section };
           else if (ev.t === "meta") reply.via = ev.model;
+          else if (ev.t === "step") {
+            reply.trace = upsertStep(reply.trace, ev.step);
+            // Tari's face follows the agent: worried on a failed check, relieved when the fix passes.
+            if (ev.step.status === "fail" && ev.step.tool === "validate_proposals") {
+              hadFail = true;
+              reactTari("worried", 60_000);
+            } else if (ev.step.status === "ok" && ev.step.tool === "validate_proposals" && hadFail) {
+              fixed = true;
+              reactTari("relieved", 60_000);
+            }
+          }
           else if (ev.t === "error") {
             reply.text = ev.v;
             failed = true;
@@ -214,12 +255,14 @@ export const chatStore = {
       controller = null;
     }
     pending.set(null);
+    if (failed || (hadFail && !fixed)) reactTari("worried", 2500);
+    else reactTariSequence(hadFail ? [["relieved", 1400], ["happy", 2600]] : [["happy", 2600]]);
     if (!reply.text.trim()) {
       reply.text = "Hmm, I lost my train of thought. Could you ask that again?";
       failed = true;
     }
     history.set((h) =>
-      [...h, { id: uid(), role: "assistant" as const, text: reply.text, at: Date.now(), refs: reply.refs, secs: reply.secs, via: reply.via, error: failed }].slice(
+      [...h, { id: uid(), role: "assistant" as const, text: reply.text, at: Date.now(), refs: reply.refs, secs: reply.secs, via: reply.via, error: failed, trace: reply.trace?.length ? reply.trace : undefined }].slice(
         -MAX_STORED,
       ),
     );

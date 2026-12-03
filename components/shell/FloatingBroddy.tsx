@@ -19,7 +19,7 @@ function fit(r: FloatRect, vw: number, vh: number): FloatRect {
   };
 }
 
-/** Broddy as a floating window: drag by the header, resize from the bottom-right corner, stays in the viewport. */
+/** Tari as a floating window: drag by the header, resize from the bottom-right corner, stays in the viewport. */
 export function FloatingBroddy() {
   const ui = uiStore.useValue();
   const { w: vw, h: vh } = useViewport();
@@ -71,7 +71,7 @@ export function FloatingBroddy() {
     <div
       ref={el}
       role="dialog"
-      aria-label="Broddy chat (floating window)"
+      aria-label="Tari chat (floating window)"
       className="fixed z-40 hidden animate-fade-in overflow-hidden rounded-2xl border border-black bg-white shadow-2xl lg:block"
       style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
     >

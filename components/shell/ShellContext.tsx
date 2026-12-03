@@ -4,9 +4,9 @@ import { createContext, useContext } from "react";
 
 export interface ShellApi {
   openProfile: () => void;
-  /** Expand Broddy (desktop) or open the sheet (mobile). */
+  /** Expand Tari (desktop) or open the sheet (mobile). */
   openBroddy: () => void;
-  /** Close the phone/tablet Broddy sheet (no-op on desktop). */
+  /** Close the phone/tablet Tari sheet (no-op on desktop). */
   closeBroddySheet: () => void;
 }
 

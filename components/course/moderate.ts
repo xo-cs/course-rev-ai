@@ -12,8 +12,8 @@ export const moderateViaApi: ModerateFn = async (input) => {
       signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) return { status: "pending" };
-    const v = (await res.json()) as { allowed: boolean; pending?: boolean; reason: string; suggestion: string };
-    if (v.allowed) return { status: v.pending ? "pending" : "ok" };
+    const v = (await res.json()) as { allowed: boolean; pending?: boolean; reason: string; suggestion: string; useful?: boolean; specifics?: string[]; usefulnessNote?: string };
+    if (v.allowed) return v.pending ? { status: "pending" } : { status: "ok", useful: Boolean(v.useful), specifics: v.specifics ?? [], usefulnessNote: v.usefulnessNote ?? "" };
     return { status: "blocked", reason: v.reason || "This review breaks the community rules.", suggestion: v.suggestion || "" };
   } catch {
     return { status: "pending" };

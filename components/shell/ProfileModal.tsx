@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { profileStore } from "@/lib/profileStore";
+import { HELPFUL_POINTS, pointsStore, REVIEW_POINTS, UNLOCK_NAME_AT } from "@/lib/pointsStore";
 import type { Profile } from "@/lib/types";
 
 export function ProfileModal({ open, onClose, programs }: { open: boolean; onClose: () => void; programs: string[] }) {
@@ -87,6 +88,34 @@ export function ProfileFields({
           })}
         </div>
       </fieldset>
+      <fieldset>
+        <legend className="mb-1.5 block text-[15px] font-semibold">Tari replies in</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {(
+            [
+              ["auto", "Auto"],
+              ["en", "English"],
+              ["ko", "한국어"],
+              ["ru", "Русский"],
+            ] as const
+          ).map(([v, label]) => {
+            const on = (draft.language ?? "auto") === v;
+            return (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={on}
+                lang={v === "ko" ? "ko" : v === "ru" ? "ru" : undefined}
+                onClick={() => setDraft({ ...draft, language: v })}
+                className={`h-11 rounded-xl border text-[15px] font-medium transition-colors ${on ? "border-black bg-black text-white" : "border-neutral-300 hover:border-black"}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-1.5 text-xs text-neutral-500">Auto matches the language of your message. Course names stay as in the catalog.</p>
+      </fieldset>
     </div>
   );
 }
@@ -105,10 +134,11 @@ function ProfileForm({ programs, onDone }: { programs: string[]; onDone: () => v
       className="space-y-5"
     >
       <p className="text-sm text-neutral-600">
-        No password. Your name, major and year stay in this browser. Broddy uses them to judge whether a course fits you, and you need
+        No password. Your name, major and year stay in this browser. Tari uses them to judge whether a course fits you, and you need
         a name to post reviews.
       </p>
       <ProfileFields draft={draft} setDraft={setDraft} programs={programs} />
+      <PointsSection draft={draft} setDraft={setDraft} />
       <div className="flex items-center justify-between gap-2 pt-1">
         {signedIn ? (
           <button
@@ -134,5 +164,52 @@ function ProfileForm({ programs, onDone }: { programs: string[]; onDone: () => v
         </div>
       </div>
     </form>
+  );
+}
+
+/** Points total, "How points work", and the Tari name unlock (saved with the profile form). */
+function PointsSection({ draft, setDraft }: { draft: Profile; setDraft: (p: Profile) => void }) {
+  const { total, rewardedReviews, helpfulVotes } = pointsStore.usePoints();
+  const unlocked = total >= UNLOCK_NAME_AT;
+  const surname = draft.tariSurname ?? "";
+  return (
+    <section aria-label="Points" className="rounded-2xl border border-neutral-300 p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-[15px] font-semibold">Your points</p>
+        <p className="text-2xl font-bold tabular-nums">{total}</p>
+      </div>
+      <p className="mt-0.5 text-xs text-neutral-500">
+        {rewardedReviews} useful review{rewardedReviews === 1 ? "" : "s"} · {helpfulVotes} helpful vote{helpfulVotes === 1 ? "" : "s"} from others · demo, stored in this browser
+      </p>
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer font-semibold underline underline-offset-4">How points work</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-neutral-700">
+          <li>+{REVIEW_POINTS} for a review that passes the AI check and gives specifics (workload, exams, teaching style...). One rewarded review per course.</li>
+          <li>+{HELPFUL_POINTS} each time another student marks your review helpful.</li>
+          <li>0 for low-effort text like &quot;good course&quot;.</li>
+          <li>Points reward useful information, never a good or bad rating. Honest criticism earns the same as praise.</li>
+        </ul>
+      </details>
+      <div className="mt-4">
+        <p className="text-sm font-semibold">Personalize Tari {unlocked ? "(unlocked)" : `at ${UNLOCK_NAME_AT} points`}</p>
+        {!unlocked && (
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-200" role="progressbar" aria-valuemin={0} aria-valuemax={UNLOCK_NAME_AT} aria-valuenow={total}>
+            <div className="h-full rounded-full bg-black" style={{ width: `${Math.min(100, (100 * total) / UNLOCK_NAME_AT)}%` }} />
+          </div>
+        )}
+        <label className="mt-2 flex items-center gap-2">
+          <input
+            value={surname}
+            disabled={!unlocked}
+            onChange={(e) => setDraft({ ...draft, tariSurname: e.target.value.replace(/[^\p{L} .'-]/gu, "").slice(0, 20) || null })}
+            placeholder={unlocked ? "Your surname, e.g. Hyun" : "Locked"}
+            aria-label="Surname for Tari"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-neutral-300 px-3 text-base hover:border-black disabled:bg-neutral-100 disabled:text-neutral-400"
+          />
+          <span className="shrink-0 text-[15px] font-semibold">Tari</span>
+        </label>
+        {unlocked && surname.trim() && <p className="mt-1.5 text-xs text-neutral-600">Tari will introduce itself as &quot;{surname.trim()} Tari&quot;.</p>}
+      </div>
+    </section>
   );
 }

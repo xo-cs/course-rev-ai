@@ -7,7 +7,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "CourseRevAI", template: "%s · CourseRevAI" },
-  description: "Course reviews for Woosong University students, with Broddy, an AI course buddy.",
+  description: "Course reviews for Woosong University students, with Tari, an AI course buddy.",
 };
 
 export const viewport: Viewport = {
