@@ -1,13 +1,17 @@
 // Tari ("Time + Review"): our original mascot, drawn in SVG from design/tari/tari.png.
 // Every expressive part (eyes, lids, pupils, brows, mouths, clock hands, sparkles, zzz)
 // is its own element, so moods are pure CSS (tari.module.css). Black, white and grays only.
+"use client";
+
 import type { CSSProperties } from "react";
+import type { TariLook } from "@/lib/tariAccessories";
+import { useTariLook } from "@/lib/tariLook";
 import "./tari.css";
 
 const s = new Proxy({} as Record<string, string>, { get: (_, k) => `tari-${String(k)}` });
 
-export const TARI_MOODS = ["idle", "thinking", "happy", "worried", "relieved", "celebrating", "proud", "sleepy", "sad"] as const;
-export type TariMood = (typeof TARI_MOODS)[number];
+import type { TariMood } from "./moods";
+export type { TariMood } from "./moods";
 
 const INK = "#0a0a0a";
 const HAND = "#a3a3a3";
@@ -22,6 +26,8 @@ export interface TariProps {
   className?: string;
   /** Accessible label. Omit for decorative use (aria-hidden). */
   title?: string;
+  /** Accessories to wear. Default: the student's own saved look; pass {} for plain Tari. */
+  look?: TariLook;
 }
 
 const VIEWBOX = { full: "0 0 200 220", face: "18 10 164 172" };
@@ -47,7 +53,9 @@ function Sparkle({ x, y, r, className }: { x: number; y: number; r: number; clas
   );
 }
 
-export function Tari({ mood = "idle", size = 120, crop = "full", className = "", title }: TariProps) {
+export function Tari({ mood = "idle", size = 120, crop = "full", className = "", title, look }: TariProps) {
+  const saved = useTariLook();
+  const wear = look ?? saved;
   const vb = VIEWBOX[crop];
   const [, , w, h] = vb.split(" ").map(Number);
   const eye = (cx: number) => ({ cx, cy: 90, rx: 15, ry: 21 });
@@ -80,8 +88,8 @@ export function Tari({ mood = "idle", size = 120, crop = "full", className = "",
           </>
         )}
 
-        {/* hair */}
-        <g stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none">
+        {/* hair (hidden under hats, except the bow) */}
+        <g display={wear.hat && wear.hat !== "bow" ? "none" : undefined} stroke={INK} strokeWidth="5" strokeLinecap="round" fill="none">
           <path d="M83 40 Q78 30 71 24" />
           <path d="M100 37 L100 19" />
           <path d="M117 40 Q122 30 129 24" />
@@ -154,6 +162,8 @@ export function Tari({ mood = "idle", size = 120, crop = "full", className = "",
 
         {/* sweat drop (relieved) */}
         <path className={`${s.v} ${s.drop}`} d="M150 74 Q157 86 150 90 Q143 86 150 74 Z" fill="#d4d4d4" stroke={INK} strokeWidth="2.5" />
+
+        <Accessories look={wear} full={crop === "full"} />
       </g>
 
       {/* sparkles (celebrating; one for proud) */}
@@ -175,5 +185,77 @@ export function Tari({ mood = "idle", size = 120, crop = "full", className = "",
         </text>
       </g>
     </svg>
+  );
+}
+
+const GRAY = "#737373";
+
+/** Accessories drawn on top of the head, inside the body group so they move with every mood. */
+function Accessories({ look, full }: { look: TariLook; full: boolean }) {
+  return (
+    <g data-accessories="">
+      {look.neck === "scarf" && (
+        <g stroke={INK} strokeWidth="4" strokeLinejoin="round">
+          {full && <path d="M126 184 L140 214 L122 217 L112 188 Z" fill="#fff" />}
+          <path d="M42 164 Q100 198 158 164 L162 180 Q100 214 38 180 Z" fill="#fff" />
+          <g stroke={GRAY} strokeWidth="3.5" strokeLinecap="round">
+            <path d="M62 178 L60 191" />
+            <path d="M82 186 L81 199" />
+            <path d="M118 186 L119 199" />
+            <path d="M138 178 L140 191" />
+          </g>
+        </g>
+      )}
+      {look.ears === "headphones" && (
+        <g>
+          <path d="M28 108 Q28 20 100 20 Q172 20 172 108" fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" />
+          <rect x="16" y="90" width="24" height="46" rx="10" fill={INK} />
+          <rect x="160" y="90" width="24" height="46" rx="10" fill={INK} />
+          <rect x="22" y="98" width="8" height="30" rx="4" fill={GRAY} />
+          <rect x="170" y="98" width="8" height="30" rx="4" fill={GRAY} />
+        </g>
+      )}
+      {look.eyes === "glasses" && (
+        <g fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round">
+          <ellipse cx="82" cy="90" rx="18.5" ry="24" fill="rgba(229,229,229,0.25)" />
+          <ellipse cx="118" cy="90" rx="18.5" ry="24" fill="rgba(229,229,229,0.25)" />
+          <path d="M96.5 84 Q100 80 103.5 84" />
+          <path d="M63.5 84 L32 78" />
+          <path d="M136.5 84 L168 78" />
+        </g>
+      )}
+      {look.hat === "cap" && (
+        <g stroke={INK} strokeWidth="4.5" strokeLinejoin="round">
+          <path d="M47 58 Q49 15 100 14 Q151 15 153 58 Z" fill="#fff" />
+          <path d="M100 16 L100 56" stroke={GRAY} strokeWidth="3" />
+          <path d="M38 57 Q100 74 162 57 Q100 64 38 57 Z" fill={INK} />
+          <circle cx="100" cy="15" r="4.5" fill={INK} stroke="none" />
+        </g>
+      )}
+      {look.hat === "beret" && (
+        <g>
+          <ellipse cx="94" cy="40" rx="66" ry="22" transform="rotate(-9 94 40)" fill={INK} />
+          <path d="M42 56 Q100 72 150 48" fill="none" stroke={GRAY} strokeWidth="3" strokeLinecap="round" />
+          <path d="M96 20 Q99 10 106 12" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
+        </g>
+      )}
+      {look.hat === "bow" && (
+        <g stroke={INK} strokeWidth="4" strokeLinejoin="round" transform="rotate(14 140 46)">
+          <path d="M140 46 L116 30 Q108 46 116 62 Z" fill="#fff" />
+          <path d="M140 46 L164 30 Q172 46 164 62 Z" fill="#fff" />
+          <path d="M122 40 L130 46 M158 40 L150 46" stroke={GRAY} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="140" cy="46" r="7" fill={INK} />
+        </g>
+      )}
+      {look.hat === "gradcap" && (
+        <g strokeLinejoin="round">
+          <path d="M56 40 L56 60 Q100 76 144 60 L144 40 Z" fill="#262626" />
+          <path d="M100 12 L180 33 L100 54 L20 33 Z" fill={INK} />
+          <circle cx="100" cy="33" r="3.5" fill={GRAY} />
+          <path d="M100 33 L164 40 L164 70" fill="none" stroke={GRAY} strokeWidth="3" strokeLinecap="round" />
+          <path d="M159 68 L169 68 L171 84 L157 84 Z" fill={GRAY} />
+        </g>
+      )}
+    </g>
   );
 }

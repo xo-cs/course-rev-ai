@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CustomizeTari } from "@/components/tari/CustomizeTari";
 import { Modal } from "@/components/ui/Modal";
 import { profileStore } from "@/lib/profileStore";
+import { sharedMode } from "@/lib/shared";
 import { HELPFUL_POINTS, pointsStore, REVIEW_POINTS, UNLOCK_NAME_AT } from "@/lib/pointsStore";
 import type { Profile } from "@/lib/types";
 
@@ -139,6 +141,7 @@ function ProfileForm({ programs, onDone }: { programs: string[]; onDone: () => v
       </p>
       <ProfileFields draft={draft} setDraft={setDraft} programs={programs} />
       <PointsSection draft={draft} setDraft={setDraft} />
+      <CustomizeTari />
       <div className="flex items-center justify-between gap-2 pt-1">
         {signedIn ? (
           <button
@@ -169,7 +172,8 @@ function ProfileForm({ programs, onDone }: { programs: string[]; onDone: () => v
 
 /** Points total, "How points work", and the Tari name unlock (saved with the profile form). */
 function PointsSection({ draft, setDraft }: { draft: Profile; setDraft: (p: Profile) => void }) {
-  const { total, rewardedReviews, helpfulVotes } = pointsStore.usePoints();
+  const { total, rewardedReviews, helpfulVotes, forum } = pointsStore.usePoints();
+  const mode = sharedMode.useValue();
   const unlocked = total >= UNLOCK_NAME_AT;
   const surname = draft.tariSurname ?? "";
   return (
@@ -179,7 +183,8 @@ function PointsSection({ draft, setDraft }: { draft: Profile; setDraft: (p: Prof
         <p className="text-2xl font-bold tabular-nums">{total}</p>
       </div>
       <p className="mt-0.5 text-xs text-neutral-500">
-        {rewardedReviews} useful review{rewardedReviews === 1 ? "" : "s"} · {helpfulVotes} helpful vote{helpfulVotes === 1 ? "" : "s"} from others · demo, stored in this browser
+        {rewardedReviews} useful review{rewardedReviews === 1 ? "" : "s"} · {helpfulVotes} helpful vote{helpfulVotes === 1 ? "" : "s"} from others{forum ? ` · ${forum} from the forum` : ""} ·{" "}
+        {mode === "shared" ? "saved to your name on every device" : "demo, stored in this browser"}
       </p>
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer font-semibold underline underline-offset-4">How points work</summary>
@@ -187,6 +192,7 @@ function PointsSection({ draft, setDraft }: { draft: Profile; setDraft: (p: Prof
           <li>+{REVIEW_POINTS} for a review that passes the AI check and gives specifics (workload, exams, teaching style...). One rewarded review per course.</li>
           <li>+{HELPFUL_POINTS} each time another student marks your review helpful.</li>
           <li>0 for low-effort text like &quot;good course&quot;.</li>
+          <li>Forum: +2 per post or reply that passes the AI check, +5 per helpful Dorms / Food / Clubs review, +2 per upvote you receive (max 30 forum points a day).</li>
           <li>Points reward useful information, never a good or bad rating. Honest criticism earns the same as praise.</li>
         </ul>
       </details>

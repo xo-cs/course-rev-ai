@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TARI_MOODS, Tari } from "@/components/tari/Tari";
+import { TARI_MOODS } from "@/components/tari/moods";
+import { Tari } from "@/components/tari/Tari";
 import { MoodPlayground } from "./MoodPlayground";
 
 export const metadata: Metadata = {

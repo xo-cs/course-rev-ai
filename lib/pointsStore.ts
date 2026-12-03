@@ -9,6 +9,8 @@ import { createMemoryStore } from "./memoryStore";
 import { getUserId, profileStore } from "./profileStore";
 import { reviewsStore } from "./reviewsStore";
 import { api, sharedMode } from "./shared";
+import type { TariLook } from "./tariAccessories";
+import { lookStore } from "./tariLook";
 
 /** Shared mode: the server ledger (lib/points.ts). Forum points come on top of review points. */
 export interface SharedPoints {
@@ -19,8 +21,6 @@ export interface SharedPoints {
   recent: { at: string; delta: number; kind: string; reason: string }[];
 }
 const sharedPoints = createMemoryStore<SharedPoints | null>(null);
-/** The Tari look saved on the server (Part 3), kept here because /api/data/me returns both. */
-export const sharedLook = createMemoryStore<unknown>(null);
 
 export const REVIEW_POINTS = 10;
 export const HELPFUL_POINTS = 2;
@@ -70,7 +70,7 @@ export const pointsStore = {
     const { ok, data } = await api<{ shared?: boolean; points?: SharedPoints | null; look?: unknown }>("/api/data/me");
     if (!ok || !data.shared) return;
     sharedPoints.set(data.points ?? null);
-    sharedLook.set(data.look ?? null);
+    if (data.look && typeof data.look === "object") lookStore.set(data.look as TariLook);
   },
 
   /**

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { TARI_MOODS, Tari, type TariMood } from "@/components/tari/Tari";
+import { TARI_MOODS, type TariMood } from "@/components/tari/moods";
+import { Tari } from "@/components/tari/Tari";
 
 /** One big Tari that switches moods, to show the transitions (presentation). */
 export function MoodPlayground() {
