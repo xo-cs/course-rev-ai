@@ -1,6 +1,6 @@
 "use client";
 
-// Broddy chat state. History is persisted in localStorage; the reply being streamed lives in memory.
+// Tari chat state. History is persisted in localStorage; the reply being streamed lives in memory.
 // Both the desktop panel and the phone sheet render from these stores, so they stay in sync.
 import { createLocalStore } from "./localStore";
 import { createMemoryStore } from "./memoryStore";
@@ -64,7 +64,7 @@ export const chatStore = {
   useMessages: () => history.useValue(),
   usePending: () => pending.useValue(),
 
-  /** Add a message without calling the chat API (local Broddy replies). */
+  /** Add a message without calling the chat API (local Tari replies). */
   say(text: string, extra: Partial<ChatMessage> = {}) {
     history.set((h) => [...h, { id: uid(), role: "assistant" as const, text, at: Date.now(), ...extra }].slice(-MAX_STORED));
   },
@@ -73,7 +73,7 @@ export const chatStore = {
     history.set((h) => h.map((m) => (m.id === id ? { ...m, ...patch } : m)));
   },
 
-  /** Start "Plan my semester": Broddy asks 3 quick preferences (prefilled from free text). */
+  /** Start "Plan my semester": Tari asks 3 quick preferences (prefilled from free text). */
   startPlanning(prefill: Partial<PlanPrefs> = {}) {
     chatStore.say("Let's plan your semester! Pick three quick preferences and I'll build clash-free plans from the catalog.", { planPicker: prefill });
   },

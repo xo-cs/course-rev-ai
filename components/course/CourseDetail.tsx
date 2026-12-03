@@ -81,7 +81,7 @@ export function CourseDetail({
     return [...m.entries()];
   }, [course.sections]);
 
-  // Tell Broddy which course this page is about (context chip), while mounted.
+  // Tell Tari which course this page is about (context chip), while mounted.
   useEffect(() => {
     pageCourseStore.set({ courseId: course.id, label: course.name });
     return () => pageCourseStore.set(null);
@@ -184,7 +184,7 @@ export function CourseDetail({
           className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-black pl-2 pr-4 text-sm font-semibold transition-colors hover:bg-neutral-100 sm:pr-5 sm:text-[15px]"
         >
           <BroddyAvatar size={30} />
-          Ask Broddy
+          Ask Tari
         </button>
       </div>
 

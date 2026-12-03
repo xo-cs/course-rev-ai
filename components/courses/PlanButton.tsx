@@ -3,7 +3,7 @@
 import { useShell } from "@/components/shell/ShellContext";
 import { chatStore } from "@/lib/chatStore";
 
-/** Entry point: opens Broddy and starts "Plan my semester". */
+/** Entry point: opens Tari and starts "Plan my semester". */
 export function PlanButton({ className = "" }: { className?: string }) {
   const { openBroddy } = useShell();
   return (

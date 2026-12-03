@@ -105,7 +105,7 @@ function ProfileForm({ programs, onDone }: { programs: string[]; onDone: () => v
       className="space-y-5"
     >
       <p className="text-sm text-neutral-600">
-        No password. Your name, major and year stay in this browser. Broddy uses them to judge whether a course fits you, and you need
+        No password. Your name, major and year stay in this browser. Tari uses them to judge whether a course fits you, and you need
         a name to post reviews.
       </p>
       <ProfileFields draft={draft} setDraft={setDraft} programs={programs} />

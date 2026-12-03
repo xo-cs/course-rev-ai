@@ -8,8 +8,8 @@ export const pageCourseStore = createMemoryStore<{ courseId: string; label: stri
 /** Pathname whose context chip the student removed. */
 export const dismissedContextStore = createMemoryStore<string | null>(null);
 
-/** Incremented to ask the Broddy input to take focus. */
+/** Incremented to ask the Tari input to take focus. */
 export const broddyFocusStore = createMemoryStore(0);
 
-/** Incremented to ask Broddy to open the credits-upload card (e.g. from My Courses). */
+/** Incremented to ask Tari to open the credits-upload card (e.g. from My Courses). */
 export const uploadRequestStore = createMemoryStore(0);

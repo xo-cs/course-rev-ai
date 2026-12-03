@@ -72,8 +72,8 @@ const short = (e: unknown) => String((e as Error)?.message ?? e).slice(0, 160);
 /** Gemini input: one transcript string (robust across models; the last line is the student's message). */
 function toInput(messages: LlmMessage[]) {
   if (messages.length === 1) return messages[0].text;
-  const lines = messages.map((m) => `${m.role === "user" ? "Student" : "Broddy"}: ${m.text}`);
-  return `Conversation so far (latest message last):\n\n${lines.join("\n\n")}\n\nReply as Broddy to the student's latest message.`;
+  const lines = messages.map((m) => `${m.role === "user" ? "Student" : "Tari"}: ${m.text}`);
+  return `Conversation so far (latest message last):\n\n${lines.join("\n\n")}\n\nReply as Tari to the student's latest message.`;
 }
 
 type GeminiFn<T> = (ai: GoogleGenAI, model: string, timeoutMs: number, level: "minimal" | "low") => Promise<T>;

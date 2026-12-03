@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { Tari, type TariMood } from "@/components/tari/Tari";
 
 type P = SVGProps<SVGSVGElement>;
 const base = (p: P) => ({
@@ -99,22 +100,9 @@ export const IconChat = (p: P) => (
   </svg>
 );
 
-/** Original monochrome face used as Broddy's avatar. */
-export function BroddyAvatar({ size = 36, className = "" }: { size?: number; className?: string }) {
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-black text-white ${className}`}
-      style={{ width: size, height: size }}
-      aria-hidden
-    >
-      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="5" width="18" height="14" rx="7" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="9" cy="11" r="1.4" fill="currentColor" />
-        <circle cx="15" cy="11" r="1.4" fill="currentColor" />
-        <path d="M9.5 14.6c1.4 1.1 3.6 1.1 5 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    </span>
-  );
+/** Tari's face as an avatar (see components/tari/Tari.tsx). */
+export function BroddyAvatar({ size = 36, className = "", mood = "idle" }: { size?: number; className?: string; mood?: TariMood }) {
+  return <Tari crop="face" size={size} mood={mood} className={className} />;
 }
 
 export const IconExpand = (p: P) => (

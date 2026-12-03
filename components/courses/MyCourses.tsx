@@ -27,7 +27,7 @@ export function MyCourses({ index, programs }: { index: Record<string, CourseSec
   const clashes = useMemo(() => findAllClashes(mine), [mine]);
   const clashing = new Set(clashes.flatMap((c) => [c.a.courseId, c.b.courseId]));
 
-  // Leaving the page: drop any course context set by "Ask Broddy" here.
+  // Leaving the page: drop any course context set by "Ask Tari" here.
   useEffect(() => () => pageCourseStore.set(null), []);
 
   function askBroddy(c: MyCourse) {
@@ -162,7 +162,7 @@ export function MyCourses({ index, programs }: { index: Record<string, CourseSec
                       className="inline-flex h-11 items-center gap-2 rounded-full pl-1.5 pr-3 text-sm font-semibold hover:bg-neutral-100"
                     >
                       <BroddyAvatar size={26} />
-                      Ask Broddy
+                      Ask Tari
                     </button>
                     <button
                       type="button"
@@ -181,7 +181,7 @@ export function MyCourses({ index, programs }: { index: Record<string, CourseSec
           </ul>
           {clashes.length > 0 && (
             <p className="mt-4 text-sm text-neutral-600">
-              Tip: change a section above to fix a clash, or ask Broddy &quot;Do I have clashes?&quot;
+              Tip: change a section above to fix a clash, or ask Tari &quot;Do I have clashes?&quot;
             </p>
           )}
         </>

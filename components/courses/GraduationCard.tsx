@@ -25,7 +25,7 @@ export function GraduationCard({ mine, index }: { mine: MyCourse[]; index: Recor
           Graduation progress
         </h2>
         <p className="mt-1 text-[15px] text-neutral-600">
-          Upload a screenshot of your credits page and Broddy will track what you still need, and how this semester&apos;s plan helps.
+          Upload a screenshot of your credits page and Tari will track what you still need, and how this semester&apos;s plan helps.
         </p>
         <button type="button" onClick={upload} className="mt-4 h-11 rounded-full bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800">
           Upload your credits screenshot

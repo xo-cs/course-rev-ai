@@ -1,4 +1,4 @@
-// Builds Broddy's system prompt from the catalog, reviews and the student's state.
+// Builds Tari's system prompt from the catalog, reviews and the student's state.
 // Server only. The model never computes clashes: they are precomputed with lib/schedule.ts.
 import "server-only";
 import { readFileSync } from "node:fs";
@@ -184,7 +184,7 @@ export function buildSystemPrompt(input: ChatContextInput) {
 
   const page = { reviews: "the course reviews list", course: "a course page", courses: "their My Courses plan", calendar: "their weekly calendar", other: "the app" }[input.page];
 
-  return `You are Broddy, a friendly and concise AI course buddy for Woosong University students, inside the CourseRevAI app.
+  return `You are Tari, a friendly and concise AI course buddy for Woosong University students, inside the CourseRevAI app.
 
 STYLE
 - Write like a text conversation: short. 2 to 5 short paragraphs or a short list. Casual but accurate. Use **bold** sparingly and "- " bullet lists when listing.

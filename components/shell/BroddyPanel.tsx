@@ -2,7 +2,8 @@
 
 import type { HTMLAttributes } from "react";
 import { BroddyChat } from "@/components/broddy/BroddyChat";
-import { BroddyAvatar, IconClose, IconDock, IconExpand, IconPanelRight, IconPopOut, IconSettings, IconShrink } from "@/components/ui/Icons";
+import { LiveTari } from "@/components/tari/LiveTari";
+import { IconClose, IconDock, IconExpand, IconPanelRight, IconPopOut, IconSettings, IconShrink } from "@/components/ui/Icons";
 import { chatStore } from "@/lib/chatStore";
 import { useShell } from "./ShellContext";
 import { uiStore } from "./uiStore";
@@ -27,13 +28,13 @@ export function BroddyPanel({
   const icon = sheet ? 20 : 18;
 
   return (
-    <section aria-label="Broddy, your AI course buddy" className="flex h-full min-h-0 flex-col bg-white">
+    <section aria-label="Tari, your AI course buddy" className="flex h-full min-h-0 flex-col bg-white">
       <header {...(sheet || floating ? dragHandleProps : {})} className="shrink-0 select-none border-b border-neutral-200">
         {sheet && <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-neutral-300" aria-hidden />}
         <div className={`flex items-center gap-1 pl-4 pr-2 ${sheet ? "h-14" : "h-16"}`}>
-          <BroddyAvatar size={38} />
+          <LiveTari crop="face" size={40} />
           <div className="ml-1.5 min-w-0 flex-1">
-            <h2 className="text-[15px] font-semibold leading-tight">Broddy</h2>
+            <h2 className="text-[15px] font-semibold leading-tight">Tari</h2>
             <p className="truncate text-xs text-neutral-500">Your AI course buddy</p>
           </div>
           {messages.length > 0 && (
@@ -51,7 +52,7 @@ export function BroddyPanel({
               type="button"
               onClick={() => uiStore.set((s) => ({ ...s, broddyMode: wide ? "docked" : "wide" }))}
               className={btn}
-              aria-label={wide ? "Shrink Broddy" : "Expand Broddy (wide mode)"}
+              aria-label={wide ? "Shrink Tari" : "Expand Tari (wide mode)"}
               aria-pressed={wide}
               title={wide ? "Shrink" : "Expand"}
             >
@@ -63,14 +64,14 @@ export function BroddyPanel({
               type="button"
               onClick={() => uiStore.set((s) => ({ ...s, broddyMode: floating ? "docked" : "floating", broddyCollapsed: false }))}
               className={btn}
-              aria-label={floating ? "Dock Broddy to the right" : "Pop out Broddy into a floating window"}
+              aria-label={floating ? "Dock Tari to the right" : "Pop out Tari into a floating window"}
               title={floating ? "Dock" : "Pop out"}
             >
               {floating ? <IconDock width={icon} height={icon} /> : <IconPopOut width={icon} height={icon} />}
             </button>
           )}
           {!floating && (
-            <button type="button" onClick={onCollapse} className={btn} aria-label={sheet ? "Close Broddy" : "Collapse Broddy"} title={sheet ? "Close" : "Collapse"}>
+            <button type="button" onClick={onCollapse} className={btn} aria-label={sheet ? "Close Tari" : "Collapse Tari"} title={sheet ? "Close" : "Collapse"}>
               {sheet ? <IconClose width={icon} height={icon} /> : <IconPanelRight width={icon} height={icon} />}
             </button>
           )}

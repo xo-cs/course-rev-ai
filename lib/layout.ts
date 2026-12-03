@@ -8,7 +8,7 @@ export const BRODDY_DEFAULT = 440;
 export const BRODDY_RAIL = 68;
 export const MAIN_MIN = 480;
 export const WIDE_RATIO = 0.6;
-export const DESKTOP_MIN = 1024; // Broddy is a docked column from here (lg)
+export const DESKTOP_MIN = 1024; // Tari is a docked column from here (lg)
 export const NAV_VISIBLE_MIN = 768; // left nav is visible from here (md)
 
 export type BroddyMode = "docked" | "wide" | "floating";
@@ -23,7 +23,7 @@ export interface LayoutPrefs {
 
 export interface ResolvedLayout {
   nav: number;
-  broddy: number; // width of the Broddy column (0 when floating or hidden)
+  broddy: number; // width of the Tari column (0 when floating or hidden)
   navMax: number;
   broddyMax: number;
   broddyColumn: "panel" | "rail" | "none";

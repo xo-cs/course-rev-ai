@@ -1,4 +1,4 @@
-// Course / action tokens in Broddy's replies: [[course-id]] and [[add:course-id:section]].
+// Course / action tokens in Tari's replies: [[course-id]] and [[add:course-id:section]].
 // The server validates every token against the catalog while streaming (unknown ones are dropped),
 // which is the "no hallucinated courses" guarantee behind the Verified mark.
 import type { Slot } from "./types";

@@ -6,7 +6,7 @@ import { chatStore, type ChatMessage } from "@/lib/chatStore";
 import { remainingOf, totals, type CreditCategory } from "@/lib/credits";
 import { profileStore } from "@/lib/profileStore";
 
-/** Editable credits table inside Broddy's bubble. Nothing is saved until the student confirms. */
+/** Editable credits table inside Tari's bubble. Nothing is saved until the student confirms. */
 export function CreditsEditor({ message }: { message: ChatMessage }) {
   const data = message.credits!;
   const [rows, setRows] = useState<CreditCategory[]>(data.categories);
