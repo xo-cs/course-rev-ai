@@ -12,7 +12,7 @@ import { ImageCheckError, prepareScreenshot } from "./imageUtils";
 import type { Plan, PlanPrefs } from "./planner";
 import type { ChatEvent, RefCourse, RefSection } from "./tokens";
 import type { TraceStep } from "./trace";
-import type { FreeSlot } from "./groupSchedule";
+import type { FreeSlot, Teammate } from "./groupSchedule";
 import { reactTari, reactTariSequence } from "./tariReaction";
 import { getTariName } from "./tariName";
 
@@ -36,7 +36,7 @@ export interface ChatMessage {
   trace?: TraceStep[];
   /** "Find a meeting time for my team": teammate picker, then common free slots. */
   teamFinder?: { done?: boolean };
-  meeting?: { slots: FreeSlot[]; people: string[] };
+  meeting?: { slots: FreeSlot[]; people: string[]; team?: Teammate[] };
 }
 
 /** "Find a meeting time for my team", "when can my group meet", "팀플 시간", "время для встречи". */

@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { chatStore, type ChatMessage } from "@/lib/chatStore";
-import { commonFreeSlots, decodeShareCode, meetingIcs, rankSlots, SAMPLE_TEAMMATES, type FreeSlot, type Teammate } from "@/lib/groupSchedule";
+import { commonFreeSlots, decodeShareCode, meetingIcs, SAMPLE_TEAMMATES, suggestSlots, type FreeSlot, type Teammate } from "@/lib/groupSchedule";
+import { roomDraft } from "@/lib/roomsClient";
 import { myCoursesStore } from "@/lib/myCoursesStore";
 import { profileStore } from "@/lib/profileStore";
 import { reactTari } from "@/lib/tariReaction";
@@ -29,7 +31,7 @@ export function TeamFinder({ message }: { message: ChatMessage }) {
   }
 
   function find() {
-    const me: Teammate = { name: profileStore.get().name || "You", classes: mine.map((m) => ({ courseId: m.courseId, name: m.name, section: m.section, slots: m.slots })) };
+    const me: Teammate = { name: profileStore.get().name || "You", classes: mine.map((m) => ({ courseId: m.courseId, name: m.name, section: m.section, slots: m.slots, room: m.room })) };
     const team = [me, ...[...SAMPLE_TEAMMATES, ...extra].filter((t) => picked[t.name])];
     // Real steps, timed, shown as the agent trace.
     const trace: TraceStep[] = [];
@@ -40,14 +42,16 @@ export function TeamFinder({ message }: { message: ChatMessage }) {
     const free = commonFreeSlots(team, 60);
     trace.push({ id: "t2", tool: "find_common_free_slots", input: "Mon–Fri 09:00–20:00 · ≥ 60 min", status: free.length ? "ok" : "fail", result: `${free.length} window${free.length === 1 ? "" : "s"} where nobody has class`, ms: performance.now() - t0 });
     t0 = performance.now();
-    const top = rankSlots(free).slice(0, 5);
+    const top = suggestSlots(team, { limit: 5 });
     trace.push({ id: "t3", tool: "rank_slots", input: "prefer 11:00–18:00, longer first", status: "ok", result: top.length ? `top ${top.length}` : "nothing to rank", ms: performance.now() - t0 });
+    t0 = performance.now();
+    if (top.length) trace.push({ id: "t4", tool: "explain_slots", input: "timetables + buildings", status: "ok", result: `${top.reduce((n, s) => n + (s.reasons?.length ?? 0), 0)} reasons from real classes`, ms: performance.now() - t0 });
 
     chatStore.updateMessage(message.id, { teamFinder: { done: true } });
     const people = team.map((p) => p.name);
     if (top.length) {
       reactTari("happy", 3000);
-      chatStore.say(`Everyone (${people.join(", ")}) is free at these times. Download an invite and send it to your team:`, { trace, meeting: { slots: top, people } });
+      chatStore.say(`Everyone (${people.join(", ")}) is free at these times. Download an invite, or open a project room to plan and chat together:`, { trace, meeting: { slots: top, people, team } });
     } else {
       reactTari("worried", 3000);
       chatStore.say("I couldn't find a 60-minute window on weekdays when everyone is free. Try leaving someone out, or meet online in the evening.", { trace, error: true });
@@ -111,21 +115,46 @@ function download(slot: FreeSlot, people: string[]) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** Common free slots with a downloadable .ics invite each. */
-export function MeetingSlots({ slots, people }: { slots: FreeSlot[]; people: string[] }) {
+/** Common free slots with reasons, a downloadable .ics invite each, and "Open project room". */
+export function MeetingSlots({ slots, people, team }: { slots: FreeSlot[]; people: string[]; team?: Teammate[] }) {
+  const router = useRouter();
   return (
     <ul className="mt-2 space-y-1.5">
-      {slots.map((s) => (
-        <li key={`${s.day}${s.start}`} className="flex items-center gap-2 rounded-2xl border border-neutral-300 bg-white p-2.5 text-[13px]">
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">
-              {DAY_NAME[s.day]} {s.start}–{s.end}
-            </p>
-            <p className="text-neutral-600">{Math.floor(s.minutes / 60)}h{s.minutes % 60 ? ` ${s.minutes % 60}m` : ""} free for everyone</p>
+      {slots.map((s, i) => (
+        <li key={`${s.day}${s.start}`} className="rounded-2xl border border-neutral-300 bg-white p-2.5 text-[13px]">
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">
+                {DAY_NAME[s.day]} {s.start}–{s.end}
+              </p>
+              <p className="text-neutral-600">{Math.floor(s.minutes / 60)}h{s.minutes % 60 ? ` ${s.minutes % 60}m` : ""} free for everyone</p>
+            </div>
+            <button type="button" onClick={() => download(s, people)} className="h-10 shrink-0 rounded-full border border-black px-3 font-semibold hover:bg-neutral-100">
+              Invite (.ics)
+            </button>
           </div>
-          <button type="button" onClick={() => download(s, people)} className="h-10 shrink-0 rounded-full bg-black px-3 font-semibold text-white hover:bg-neutral-800">
-            Invite (.ics)
-          </button>
+          {s.reasons && s.reasons.length > 0 && (
+            <ul className="mt-1.5 space-y-0.5 text-neutral-700">
+              {s.reasons.map((r) => (
+                <li key={r} className="flex gap-1.5">
+                  <span aria-hidden>·</span>
+                  {r}
+                </li>
+              ))}
+            </ul>
+          )}
+          {i === 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                roomDraft.set({ slot: s, team: team ?? [] });
+                router.push("/projects");
+              }}
+              className="mt-2 h-10 w-full rounded-full bg-black font-semibold text-white hover:bg-neutral-800"
+            >
+              Open project room with this time
+            </button>
+          )}
         </li>
       ))}
     </ul>

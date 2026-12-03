@@ -201,7 +201,7 @@ export function BroddyChat() {
                     {m.planPicker && <PlanPicker message={m} />}
                     {m.plans && <PlanCards plans={m.plans} />}
                     {m.teamFinder && <TeamFinder message={m} />}
-                    {m.meeting && <MeetingSlots slots={m.meeting.slots} people={m.meeting.people} />}
+                    {m.meeting && <MeetingSlots slots={m.meeting.slots} people={m.meeting.people} team={m.meeting.team} />}
                   </Bubble>
                   {SHOW_VIA && m.role === "assistant" && m.via && <p className="ml-2 mt-0.5 text-[10px] text-neutral-400">via {m.via}</p>}
                   {m.role === "user" && messages.indexOf(m) === lastUserIdx && (

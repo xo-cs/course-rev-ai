@@ -6,7 +6,7 @@ import type { Day, Slot } from "./types";
 export interface Teammate {
   name: string;
   sample?: boolean;
-  classes: { courseId: string; name: string; section: string; slots: Slot[] }[];
+  classes: { courseId: string; name: string; section: string; slots: Slot[]; room?: string }[];
 }
 
 export interface FreeSlot {
@@ -14,6 +14,8 @@ export interface FreeSlot {
   start: string;
   end: string;
   minutes: number;
+  /** Why this slot works (filled by slotReasons). */
+  reasons?: string[];
 }
 
 const DAYS: Day[] = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -27,27 +29,28 @@ export const SAMPLE_TEAMMATES: Teammate[] = [
     name: "Mina (sample)",
     sample: true,
     classes: [
-      { courseId: "ai-computer-vision", name: "Computer Vision", section: "002", slots: [{ day: "Wed", start: "16:00", end: "19:00" }] },
-      { courseId: "ai-algorithm", name: "Algorithm", section: "001", slots: [{ day: "Mon", start: "13:00", end: "16:00" }] },
-      { courseId: "ai-understanding-llm", name: "Understanding LLM", section: "002", slots: [{ day: "Thu", start: "09:00", end: "12:00" }] },
+      { courseId: "ai-computer-vision", name: "Computer Vision", section: "002", room: "S2 401", slots: [{ day: "Wed", start: "16:00", end: "19:00" }] },
+      { courseId: "ai-algorithm", name: "Algorithm", section: "001", room: "S2 402", slots: [{ day: "Mon", start: "13:00", end: "16:00" }] },
+      { courseId: "ai-understanding-llm", name: "Understanding LLM", section: "002", room: "W19 101", slots: [{ day: "Thu", start: "09:00", end: "12:00" }] },
     ],
   },
   {
     name: "Daniyar (sample)",
     sample: true,
     classes: [
-      { courseId: "ai-operating-system", name: "Operating System", section: "003", slots: [{ day: "Thu", start: "13:00", end: "16:00" }] },
-      { courseId: "ai-c-programming-language", name: "C Programming Language", section: "001", slots: [{ day: "Mon", start: "09:00", end: "12:00" }] },
-      { courseId: "ge-creative-problem-solving", name: "Creative Problem Solving", section: "001", slots: [{ day: "Mon", start: "16:00", end: "18:00" }] },
+      { courseId: "ai-operating-system", name: "Operating System", section: "003", room: "S2 103", slots: [{ day: "Thu", start: "13:00", end: "16:00" }] },
+      { courseId: "ai-c-programming-language", name: "C Programming Language", section: "001", room: "S2 302", slots: [{ day: "Mon", start: "09:00", end: "12:00" }] },
+      { courseId: "ge-creative-problem-solving", name: "Creative Problem Solving", section: "001", room: "W19 104", slots: [{ day: "Mon", start: "16:00", end: "18:00" }] },
     ],
   },
   {
     name: "Sofia (sample)",
     sample: true,
     classes: [
-      { courseId: "ai-cloud-platform", name: "Cloud platform", section: "002", slots: [{ day: "Thu", start: "13:00", end: "16:00" }] },
+      { courseId: "ai-cloud-platform", name: "Cloud platform", section: "002", room: "W19 101", slots: [{ day: "Thu", start: "13:00", end: "16:00" }] },
       {
         courseId: "ge-basic-korean-1",
+        room: "W6 408",
         name: "Basic Korean 1",
         section: "001",
         slots: [
@@ -55,7 +58,7 @@ export const SAMPLE_TEAMMATES: Teammate[] = [
           { day: "Tue", start: "15:00", end: "16:30" },
         ],
       },
-      { courseId: "ai-sw-engineering", name: "SW engineering", section: "002", slots: [{ day: "Wed", start: "13:00", end: "16:00" }] },
+      { courseId: "ai-sw-engineering", name: "SW engineering", section: "002", room: "S2 401", slots: [{ day: "Wed", start: "13:00", end: "16:00" }] },
     ],
   },
 ];
@@ -66,7 +69,7 @@ const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(
 const unb64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
 
 export function encodeShareCode(t: Teammate) {
-  const c = t.classes.map((x) => [x.courseId, x.name, x.section, x.slots.map((s) => `${s.day} ${s.start}-${s.end}`).join(";")]);
+  const c = t.classes.map((x) => [x.courseId, x.name, x.section, x.slots.map((s) => `${s.day} ${s.start}-${s.end}`).join(";"), x.room ?? ""]);
   return `TARI1.${b64(JSON.stringify({ n: t.name, c }))}`;
 }
 
@@ -77,13 +80,13 @@ export function decodeShareCode(code: string): Teammate | null {
     const d = JSON.parse(unb64(m[1])) as { n?: unknown; c?: unknown };
     if (typeof d.n !== "string" || !Array.isArray(d.c)) return null;
     const classes = d.c.slice(0, 15).map((row) => {
-      const [courseId, name, section, when] = (row as unknown[]).map((v) => String(v ?? ""));
+      const [courseId, name, section, when, room] = (row as unknown[]).map((v) => String(v ?? ""));
       const slots = when
         .split(";")
         .map((w) => w.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{2}:\d{2})-(\d{2}:\d{2})$/))
         .filter((x): x is RegExpMatchArray => Boolean(x))
         .map((x) => ({ day: x[1] as Day, start: x[2], end: x[3] }));
-      return { courseId: courseId.slice(0, 200), name: name.slice(0, 120), section: section.slice(0, 10), slots };
+      return { courseId: courseId.slice(0, 200), name: name.slice(0, 120), section: section.slice(0, 10), slots, room: room.slice(0, 20) || undefined };
     });
     return { name: d.n.slice(0, 40) || "Teammate", classes };
   } catch {
@@ -119,6 +122,48 @@ export function rankSlots(slots: FreeSlot[]) {
     return (mid >= 11 * 60 && mid <= 18 * 60 ? 2 : 0) + Math.min(s.minutes, 180) / 90;
   };
   return [...slots].sort((a, b) => score(b) - score(a));
+}
+
+// ---------- why a slot works ----------
+const building = (room?: string) => room?.trim().split(/\s+/)[0] || "";
+const first = (name: string) => name.replace(/\s*\(sample\)$/, "").split(" ")[0];
+
+/**
+ * Plain reasons for a slot, computed from the timetables (never invented):
+ * everyone free, who is already on campus right before (and in which building), what comes right after.
+ */
+export function slotReasons(slot: FreeSlot, people: Teammate[]): string[] {
+  const start = toMinutes(slot.start);
+  const end = toMinutes(slot.end);
+  const reasons = [`Everyone is free (${people.length} ${people.length === 1 ? "person" : "people"}).`];
+  const onDay = (p: Teammate) => p.classes.flatMap((c) => c.slots.filter((s) => s.day === slot.day).map((s) => ({ ...s, course: c.name, room: c.room })));
+  const before = people
+    .map((p) => ({ p, c: onDay(p).find((s) => toMinutes(s.end) <= start && start - toMinutes(s.end) <= 30) }))
+    .filter((x): x is { p: Teammate; c: NonNullable<typeof x.c> } => Boolean(x.c));
+  const byBuilding = new Map<string, string[]>();
+  for (const { p, c } of before) if (building(c.room)) byBuilding.set(building(c.room), [...(byBuilding.get(building(c.room)) ?? []), first(p.name)]);
+  const [topBuilding, names] = [...byBuilding.entries()].sort((a, b) => b[1].length - a[1].length)[0] ?? [];
+  if (topBuilding && names && names.length > 1) reasons.push(`Right after class for ${names.join(" and ")}, who are already in building ${topBuilding}.`);
+  else if (before[0]) reasons.push(`Right after ${first(before[0].p.name)}'s ${before[0].c.course} class${building(before[0].c.room) ? ` in building ${building(before[0].c.room)}` : ""}.`);
+  const after = people
+    .map((p) => ({ p, c: onDay(p).find((s) => toMinutes(s.start) >= end && toMinutes(s.start) - end <= 30) }))
+    .filter((x) => x.c)
+    .map((x) => first(x.p.name));
+  if (after.length) reasons.push(`Ends before ${after.join(" and ")} ${after.length > 1 ? "have" : "has"} class at ${slot.end}.`);
+  const onCampus = people.filter((p) => onDay(p).length).length;
+  if (onCampus === people.length) reasons.push(`Everyone already has class on ${slot.day}, so nobody comes in just for this.`);
+  else if (onCampus === 0) reasons.push(`Nobody has class on ${slot.day}: good for an online call.`);
+  if (slot.minutes >= 120) reasons.push(`${Math.floor(slot.minutes / 60)}h window, room to run over.`);
+  return reasons;
+}
+
+/** Ranked slots with reasons; slots right after someone's class (people already on campus) rank a bit higher. */
+export function suggestSlots(people: Teammate[], opts: { exclude?: { day: Day; start: string }[]; limit?: number } = {}) {
+  const free = commonFreeSlots(people, 60).filter((s) => !opts.exclude?.some((x) => x.day === s.day && x.start === s.start));
+  return rankSlots(free)
+    .map((s) => ({ ...s, reasons: slotReasons(s, people) }))
+    .sort((a, b) => (b.reasons.length >= 3 ? 1 : 0) - (a.reasons.length >= 3 ? 1 : 0))
+    .slice(0, opts.limit ?? 5);
 }
 
 // ---------- invite (.ics, one meeting) ----------
