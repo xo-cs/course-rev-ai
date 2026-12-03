@@ -35,6 +35,16 @@ const SUGGESTIONS: Record<ChatPage, string[]> = {
   other: ["What does a Focus course mean?"],
 };
 
+const COURSE_CHIP = "Is this course good for me?";
+const NO_COURSE_CHIPS = ["Plan my semester", "Find a meeting time for my team"];
+
+/** "Is this course good for me?" only makes sense with a course attached; otherwise offer planning chips instead. */
+function suggestionsFor(page: ChatPage, hasCourse: boolean) {
+  const list = SUGGESTIONS[page];
+  if (hasCourse) return list;
+  return [...new Set([...list.flatMap((s) => (s === COURSE_CHIP ? NO_COURSE_CHIPS : [s])), ...NO_COURSE_CHIPS])];
+}
+
 function stamp(ts: number) {
   const d = new Date(ts);
   const now = new Date();
@@ -274,7 +284,7 @@ export function BroddyChat() {
         />
         {!pending && (
           <div className="-mx-3 mb-2 flex gap-1.5 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none]">
-            {SUGGESTIONS[page].map((s) => (
+            {suggestionsFor(page, Boolean(context?.courseId)).map((s) => (
               <button
                 key={s}
                 type="button"
