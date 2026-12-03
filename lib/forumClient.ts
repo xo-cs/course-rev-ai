@@ -1,7 +1,7 @@
 "use client";
 
 // Browser side of the forum and project rooms: calls with the demo identity, Blob uploads, reports.
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 import { FILE_TYPES, IMAGE_TYPES, MAX_FILE_BYTES, sanitizeFileName } from "./fileNames";
 import { createLocalStore } from "./localStore";
 import { pointsStore } from "./pointsStore";
@@ -12,13 +12,18 @@ import { showToast } from "./toast";
 
 export const signedInName = () => profileStore.get().name?.trim() ?? "";
 
-/** Upload straight to Vercel Blob (token from /api/files/upload). Images only for the forum. */
+/**
+ * Upload straight to Vercel Blob (presigned URL from /api/files/upload). Returns the stored URL, which
+ * only the server can read (private store); the app shows files through its own access-checked routes.
+ */
 export async function uploadFile(folder: string, file: File, opts: { imagesOnly?: boolean; access?: "public" | "private" } = {}) {
   const types = opts.imagesOnly ? IMAGE_TYPES : FILE_TYPES;
   if (!types.includes(file.type)) throw new Error(opts.imagesOnly ? "Photos only (JPG, PNG, WebP or GIF)." : "Images and PDFs only.");
   if (file.size > MAX_FILE_BYTES) throw new Error("Max 5MB per file.");
-  const blob = await upload(`${folder}/${sanitizeFileName(file.name)}`, file, {
-    access: opts.access ?? "public",
+  // A random prefix keeps names unique (the presigned token is scoped to this exact path).
+  const rand = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 8);
+  const blob = await uploadPresigned(`${folder}/${rand}-${sanitizeFileName(file.name)}`.slice(0, 120), file, {
+    access: opts.access ?? "private",
     handleUploadUrl: "/api/files/upload",
     headers: identityHeaders(),
     contentType: file.type,

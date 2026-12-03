@@ -27,13 +27,23 @@ async function storedReplies(postId: string) {
 async function votesFor() {
   return db.hgetall<string[]>("forum:votes");
 }
+/** Photos are served by /api/files/forum, which checks the post is visible (raw blob URLs never leave the server). */
+const photoHref = (postId: string) => `/api/files/forum?post=${encodeURIComponent(postId)}`;
+
 const isMine = (x: { authorKey?: string }, user: DemoUser | null) => Boolean(user && x.authorKey === user.key);
 
 function viewPost(p: StoredPost | ForumPost, votes: Record<string, string[]>, replyCount: number, user: DemoUser | null): ForumPost {
   const voters = votes[p.id] ?? [];
   const { authorKey, ...rest } = p as StoredPost;
   void authorKey;
-  return { ...rest, votes: (seedVotes.get(p.id) ?? 0) + voters.length, replyCount, mine: isMine(p as StoredPost, user), votedByMe: Boolean(user && voters.includes(user.key)) };
+  return {
+    ...rest,
+    photo: rest.photo ? photoHref(p.id) : undefined,
+    votes: (seedVotes.get(p.id) ?? 0) + voters.length,
+    replyCount,
+    mine: isMine(p as StoredPost, user),
+    votedByMe: Boolean(user && voters.includes(user.key)),
+  };
 }
 function viewReply(r: StoredReply | ForumReply, votes: Record<string, string[]>, user: DemoUser | null): ForumReply {
   const voters = votes[r.id] ?? [];
@@ -133,7 +143,7 @@ export async function createPost(
   if (board.kind === "topic" && (!topic || !rating || rating < 1 || rating > 5)) return { ok: false, status: 400, error: `Add the ${board.topicLabel?.toLowerCase()} and a 1-5 rating.` };
   const allowedTags = FORUM_TAGS[board.id];
   const tags = [...new Set(input.tags.map((t) => t.trim().toLowerCase().slice(0, 24)).filter(Boolean))].slice(0, 5).filter((t) => allowedTags.includes(t) || /^[\p{L}\p{N} -]{2,24}$/u.test(t));
-  const photo = input.photo && isOurBlobUrl(input.photo) && board.kind === "topic" ? input.photo : undefined;
+  const photo = input.photo && isOurBlobUrl(input.photo) && new URL(input.photo).pathname.startsWith("/forum/") && board.kind === "topic" ? input.photo : undefined;
 
   const v = await moderateText(`${topic ? `${topic}\n` : ""}${title}\n${text}`, board.kind === "topic" ? "topic" : "post", tags);
   if (!v.allowed) return blocked(v.reason, v.suggestion);
@@ -260,10 +270,18 @@ export async function adminForum() {
   const posts = [...stored, ...SEED_POSTS];
   const items: { id: string; postId: string; type: "post" | "reply"; board: string; title: string; text: string; author: string; createdAt: string; photo?: string; pending?: boolean; isSample?: boolean; isTari?: boolean; hidden: boolean; reports: number; reasons: string[]; votes: number }[] = [];
   for (const p of posts) {
-    items.push({ id: p.id, postId: p.id, type: "post", board: p.board, title: p.title, text: p.text, author: p.authorName, createdAt: p.createdAt, photo: p.photo, pending: p.pending, isSample: p.isSample, hidden: Boolean(hidden[p.id]), reports: reports[p.id]?.count ?? 0, reasons: reports[p.id]?.reasons ?? [], votes: (seedVotes.get(p.id) ?? 0) + (votes[p.id]?.length ?? 0) });
+    items.push({ id: p.id, postId: p.id, type: "post", board: p.board, title: p.title, text: p.text, author: p.authorName, createdAt: p.createdAt, photo: p.photo ? photoHref(p.id) : undefined, pending: p.pending, isSample: p.isSample, hidden: Boolean(hidden[p.id]), reports: reports[p.id]?.count ?? 0, reasons: reports[p.id]?.reasons ?? [], votes: (seedVotes.get(p.id) ?? 0) + (votes[p.id]?.length ?? 0) });
     const replies = [...SEED_REPLIES.filter((r) => r.postId === p.id), ...(await storedReplies(p.id))];
     for (const r of replies)
       items.push({ id: r.id, postId: p.id, type: "reply", board: p.board, title: `Re: ${p.title}`, text: r.text, author: r.authorName, createdAt: r.createdAt, pending: r.pending, isSample: r.isSample, isTari: r.isTari, hidden: Boolean(hidden[r.id]), reports: reports[r.id]?.count ?? 0, reasons: reports[r.id]?.reasons ?? [], votes: (seedVotes.get(r.id) ?? 0) + (votes[r.id]?.length ?? 0) });
   }
   return items.sort((a, b) => b.reports - a.reports || b.createdAt.localeCompare(a.createdAt));
+}
+
+/** For /api/files/forum: the stored photo URL, only if this viewer may see the post (admins see hidden ones). */
+export async function photoFor(postId: string, viewer: { admin: boolean }) {
+  const p = await db.hget<StoredPost>("forum:posts", postId);
+  if (!p?.photo) return null;
+  if (!viewer.admin && (p.pending || (await db.hget<boolean>("hidden", postId)))) return null;
+  return { url: p.photo, name: `${p.topic ?? "photo"}` };
 }

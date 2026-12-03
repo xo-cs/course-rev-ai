@@ -3,7 +3,9 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { str } from "./apiInput";
+import { readFileBytes } from "./files";
 import { generateJson, generateJsonFromImage } from "./llm";
+import { appSecret } from "./secret";
 
 const REVIEW_POLICY = `You moderate student course reviews on a university course review site.
 Policy. A review is NOT allowed if it contains any of:
@@ -105,22 +107,20 @@ export async function moderateImage(base64: string, mimeType: string) {
   }
 }
 
-/** Fetch an uploaded image (our Blob store) and moderate it. */
+/** Read an uploaded image from our (private) Blob store and moderate it. */
 export async function moderateImageUrl(url: string) {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    const type = res.headers.get("content-type") ?? "image/jpeg";
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > 5 * 1024 * 1024) return { allowed: false, pending: false, reason: "The image is larger than 5MB.", suggestion: "" };
-    return moderateImage(buf.toString("base64"), type.split(";")[0]);
+    const f = await readFileBytes(url);
+    if (!f) return { allowed: true, pending: true, reason: "", suggestion: "" };
+    if (f.buf.length > 5 * 1024 * 1024) return { allowed: false, pending: false, reason: "The image is larger than 5MB.", suggestion: "" };
+    return moderateImage(f.buf.toString("base64"), f.contentType.split(";")[0]);
   } catch {
     return { allowed: true, pending: true, reason: "", suggestion: "" };
   }
 }
 
 // ---------- signed moderation tickets (so a saved review can't claim a verdict it never got) ----------
-const secret = () =>
-  process.env.MODERATION_SECRET || createHash("sha256").update(`crai:${process.env.ADMIN_PASSCODE ?? ""}:${process.env.GEMINI_API_KEY ?? "dev"}`).digest("hex");
+const secret = appSecret;
 const textHash = (t: string) => createHash("sha256").update(t.trim()).digest("hex").slice(0, 32);
 
 export function signTicket(text: string, v: Pick<TextVerdict, "allowed" | "pending" | "useful" | "specifics">) {

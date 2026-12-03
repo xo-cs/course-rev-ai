@@ -30,7 +30,7 @@ export function PostComposer({
   const [place, setPlace] = useState("");
   const [rating, setRating] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
-  const [photo, setPhoto] = useState<{ url: string; name: string } | null>(null);
+  const [photo, setPhoto] = useState<{ url: string; name: string; preview: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -56,7 +56,8 @@ export function PostComposer({
     setUploading(true);
     if (!draftId.current) draftId.current = `d${Math.random().toString(36).slice(2, 10)}`;
     try {
-      setPhoto({ url: await uploadFile(`forum/${draftId.current}`, f, { imagesOnly: true, access: fileAccess }), name: f.name });
+      // The stored file is private: preview the local copy, never the blob URL.
+      setPhoto({ url: await uploadFile(`forum/${draftId.current}`, f, { imagesOnly: true, access: fileAccess }), name: f.name, preview: URL.createObjectURL(f) });
     } catch (e) {
       setError((e as Error).message || "Upload failed. Try again.");
     }
@@ -154,7 +155,7 @@ export function PostComposer({
             {photo ? (
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.url} alt="" className="size-16 rounded-lg border border-neutral-300 object-cover grayscale-0" />
+                <img src={photo.preview} alt="" className="size-16 rounded-lg border border-neutral-300 object-cover" />
                 <span className="min-w-0 flex-1 truncate text-sm">{photo.name}</span>
                 <button type="button" onClick={() => setPhoto(null)} className="text-sm underline underline-offset-4">
                   Remove

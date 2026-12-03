@@ -2,7 +2,7 @@
 // A room closes after its end date (or "End project"): read-only, files kept 7 more days, then deleted.
 import "server-only";
 import { db } from "./db";
-import { deleteFiles, isOurBlobUrl } from "./files";
+import { deleteFiles, isOurBlobUrl, roomFileLink } from "./files";
 import { slotReasons, type FreeSlot, type Teammate } from "./groupSchedule";
 import type { DemoUser } from "./identity";
 import { moderateImageUrl, moderateText } from "./moderation";
@@ -152,7 +152,8 @@ export async function roomState(user: DemoUser, code: string, since = 0) {
     room: view(r),
     messages: msgs.map(({ authorKey, ...m }) => ({ ...m, mine: authorKey === user.key })),
     next: since + msgs.length,
-    files: r.filesDeleted ? [] : files,
+    // Members get signed, per-user links to /api/files/room; the blob URL stays on the server.
+    files: r.filesDeleted ? [] : files.map((f) => ({ ...f, url: roomFileLink(code, f.id, user.key) })),
   };
 }
 
@@ -212,7 +213,7 @@ export async function addFile(user: DemoUser, code: string, f: { url: string; na
   const r = await load(code);
   if (!r || !isMember(r, user)) return { ok: false as const, status: 404, error: "Room not found." };
   if (r.status === "archived") return { ok: false as const, status: 403, error: "This project has ended. No new files." };
-  if (!isOurBlobUrl(f.url) || !new URL(f.url).pathname.includes(`/rooms/${code}/`)) return { ok: false as const, status: 400, error: "Invalid file." };
+  if (!isOurBlobUrl(f.url) || !new URL(f.url).pathname.startsWith(`/rooms/${code}/`)) return { ok: false as const, status: 400, error: "Invalid file." };
   if (f.type.startsWith("image/")) {
     const v = await moderateImageUrl(f.url);
     if (!v.allowed) {
@@ -223,7 +224,20 @@ export async function addFile(user: DemoUser, code: string, f: { url: string; na
   const file: RoomFile = { id: `f${Date.now().toString(36)}`, url: f.url, name: f.name.slice(0, 100), size: Math.max(0, Math.min(f.size, 5 * 1024 * 1024)), type: f.type, byName: user.name, at: new Date().toISOString() };
   await db.rpush(K.files(code), file);
   await db.rpush(K.msgs(code), { id: `m${Date.now().toString(36)}f`, at: file.at, authorName: "Tari", system: true, text: `${user.name} shared ${file.name}.` } satisfies StoredMessage);
-  return { ok: true as const, file };
+  return { ok: true as const, file: { ...file, url: roomFileLink(code, file.id, user.key) } };
+}
+
+export async function isRoomMember(user: DemoUser, code: string) {
+  const r = await load(code);
+  return Boolean(r && isMember(r, user) && r.status === "active");
+}
+
+/** For /api/files/room: the stored file, only for a current member and before the files are deleted. */
+export async function roomFileFor(userKey: string, code: string, fileId: string) {
+  const r = await load(code);
+  if (!r || !r.members.some((m) => m.key === userKey) || r.filesDeleted) return null;
+  const f = (await db.lrange<RoomFile>(K.files(code))).find((x) => x.id === fileId);
+  return f ?? null;
 }
 
 export async function endProject(user: DemoUser, code: string) {

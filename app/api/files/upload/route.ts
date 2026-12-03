@@ -1,31 +1,32 @@
-// Client-upload token route for Vercel Blob (images + PDFs, max 5MB). The browser uploads directly
-// to Blob; the file only appears in a post/room after the app registers (and moderates) it.
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+// Presigned uploads to the private Blob store (images + PDFs, max 5MB). The browser PUTs straight to
+// Blob, so 5MB works despite the 4.5MB Function body limit. Signed only for a signed-in demo user and
+// only for paths they may write: forum/<draft>/<name> (images) or rooms/<CODE>/<name> of a room they're in.
+// The file only appears after the app registers (and moderates) it; reads go through /api/files/*.
+import { issueSignedToken } from "@vercel/blob";
+import { handleUploadPresigned, type HandleUploadPresignedBody } from "@vercel/blob/client";
 import { sharedRateLimit } from "@/lib/db";
-import { allowedPath, BLOB_ACCESS, FILE_TYPES, filesConfigured, IMAGE_TYPES, MAX_FILE_BYTES } from "@/lib/files";
+import { allowedPath, FILE_TYPES, filesConfigured, IMAGE_TYPES, MAX_FILE_BYTES } from "@/lib/files";
 import { userFromHeaders } from "@/lib/identity";
+import { isRoomMember } from "@/lib/rooms";
 
 export async function POST(req: Request) {
   if (!filesConfigured()) return Response.json({ error: "File storage is not connected yet." }, { status: 503 });
   const user = userFromHeaders(req);
   if (!user) return Response.json({ error: "Sign in (demo) to upload." }, { status: 401 });
   if (!(await sharedRateLimit(`upload:${user.key}`, 20, 600))) return Response.json({ error: "Too many uploads. Try again in a few minutes." }, { status: 429 });
-  const body = (await req.json()) as HandleUploadBody;
+  const body = (await req.json()) as HandleUploadPresignedBody;
   try {
-    const json = await handleUpload({
+    const json = await handleUploadPresigned({
       body,
       request: req,
-      onBeforeGenerateToken: async (pathname) => {
+      getSignedToken: async (pathname) => {
         if (!allowedPath(pathname)) throw new Error("Invalid upload path");
-        return {
-          allowedContentTypes: pathname.startsWith("forum/") ? IMAGE_TYPES : FILE_TYPES,
-          maximumSizeInBytes: MAX_FILE_BYTES,
-          addRandomSuffix: true,
-          access: BLOB_ACCESS,
-        };
-      },
-      onUploadCompleted: async () => {
-        /* registration happens via the room / forum API (moderation first) */
+        const room = pathname.match(/^rooms\/([A-Z0-9]{6})\//)?.[1];
+        if (room && !(await isRoomMember(user, room))) throw new Error("This room is closed, or you are not a member.");
+        const allowedContentTypes = room ? FILE_TYPES : IMAGE_TYPES;
+        const validUntil = Date.now() + 10 * 60_000;
+        const token = await issueSignedToken({ pathname, operations: ["put"], allowedContentTypes, maximumSizeInBytes: MAX_FILE_BYTES, validUntil });
+        return { token, urlOptions: { allowedContentTypes, maximumSizeInBytes: MAX_FILE_BYTES, addRandomSuffix: false, validUntil } };
       },
     });
     return Response.json(json);
