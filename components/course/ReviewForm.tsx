@@ -10,6 +10,7 @@ import { ALL_TAGS, MAX_REVIEW_CHARS, MAX_TAGS, MIN_REVIEW_CHARS, SEMESTERS } fro
 import { showToast } from "@/lib/toast";
 import { pointsStore } from "@/lib/pointsStore";
 import { reactTari } from "@/lib/tariReaction";
+import { isShared } from "@/lib/shared";
 import type { Profile, Review } from "@/lib/types";
 
 export interface ReviewFormCourse {
@@ -20,8 +21,8 @@ export interface ReviewFormCourse {
 
 /** Hook point for AI moderation (Phase 3). Returns the moderation status to store. */
 export type ModerateFn = (input: ReviewInput) => Promise<
-  | { status: "pending" }
-  | { status: "ok"; useful?: boolean; specifics?: string[]; usefulnessNote?: string }
+  | { status: "pending"; ticket?: string }
+  | { status: "ok"; useful?: boolean; specifics?: string[]; usefulnessNote?: string; ticket?: string }
   | { status: "blocked"; reason: string; suggestion: string }
 >;
 
@@ -180,8 +181,25 @@ function ReviewForm({
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("#moderation-note")?.focus());
       return;
     }
-    const saved = reviewsStore.save(input, verdict.status);
-    const award = pointsStore.awardReview(input.courseId, saved.id, verdict);
+    let award: { points: number; why: string };
+    if (isShared()) {
+      // Shared store: the server trusts the signed verdict (or re-checks) and awards the points.
+      setBusy(true);
+      const r = await reviewsStore.saveShared(input, ("ticket" in verdict && verdict.ticket) || "");
+      setBusy(false);
+      if (!r.ok) {
+        if (r.status === 422) {
+          setBlocked({ reason: r.error, suggestion: r.suggestion ?? "" });
+          requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("#moderation-note")?.focus());
+        } else showToast(r.error);
+        return;
+      }
+      void pointsStore.hydrate();
+      award = { points: r.awarded, why: r.pending ? "pending" : r.awarded ? "useful" : r.useful ? "already" : "low-effort" };
+    } else {
+      const saved = reviewsStore.save(input, verdict.status);
+      award = pointsStore.awardReview(input.courseId, saved.id, verdict);
+    }
     onDone();
     if (award.points) {
       reactTari("proud", 4500); // points earned: Tari is proud

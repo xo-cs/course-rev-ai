@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -21,6 +21,7 @@ import { IconChevronDown } from "@/components/ui/Icons";
 import { courseHref, TYPE_GROUPS } from "@/lib/courseUtils";
 import { cleanProfessor } from "@/lib/reviewDisplay";
 import { reviewsStore } from "@/lib/reviewsStore";
+import { sharedMode } from "@/lib/shared";
 import { NEGATIVE_TAGS, POSITIVE_TAGS } from "@/lib/tags";
 import type { Review, TypeGroup } from "@/lib/types";
 import { AiInsights } from "./AiInsights";
@@ -72,6 +73,16 @@ export function AdminDashboard({ courses, seedReviews, programs }: { courses: Ad
   const userReviews = reviewsStore.useUserReviews();
   const hidden = reviewsStore.useHidden();
   const reports = reviewsStore.useReports();
+  const mode = sharedMode.useValue();
+  // Shared store: load everyone's reviews (with real names of anonymous authors) and refresh every 20 s.
+  useEffect(() => {
+    void reviewsStore.hydrateAdmin();
+    const t = window.setInterval(() => void reviewsStore.hydrateAdmin(), 20_000);
+    return () => {
+      window.clearInterval(t);
+      reviewsStore.leaveAdmin();
+    };
+  }, []);
   const [tab, setTab] = useState<"overview" | "reviews">("overview");
   const [f, setF] = useState<Filters>({ program: "", year: "", type: "", semester: "", includeSample: true });
   const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }));
@@ -239,7 +250,9 @@ export function AdminDashboard({ courses, seedReviews, programs }: { courses: Ad
         <div>
           <h1 className="text-3xl font-bold tracking-tight">How courses are doing</h1>
           <p className="mt-1 max-w-2xl text-sm text-neutral-600">
-            Reviews written by users are stored per browser for this demo, so the dashboard shows sample reviews plus reviews from this browser.
+            {mode === "shared"
+              ? "Live: sample reviews plus every review students posted (shared store, refreshes every 20 s)."
+              : "Shared store not connected: the dashboard shows sample reviews plus reviews from this browser."}
           </p>
         </div>
         <div className="flex gap-2">

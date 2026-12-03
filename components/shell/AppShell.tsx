@@ -16,6 +16,7 @@ import { LeftNav } from "./LeftNav";
 import { MobileTabBar } from "./MobileTabBar";
 import { ProfileModal } from "./ProfileModal";
 import { ShellContext, type ShellApi } from "./ShellContext";
+import { SharedSync } from "./SharedSync";
 import { uiStore, useViewport } from "./uiStore";
 
 export function AppShell({ children, programs }: { children: ReactNode; programs: string[] }) {
@@ -57,6 +58,7 @@ export function AppShell({ children, programs }: { children: ReactNode; programs
         className="flex h-dvh overflow-hidden"
         style={{ "--nav-w": `${layout.nav}px`, "--broddy-w": `${layout.broddy}px` } as CSSProperties}
       >
+        <SharedSync />
         <LeftNav />
         {/* Nav | main handle (tablet and desktop, nav expanded) */}
         {!ui.navCollapsed ? (

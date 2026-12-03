@@ -105,7 +105,7 @@ export const chatStore = {
       history.set((h) => [...h, { id: uid(), role: "user" as const, text: `${prefs.credits} credits, ${day}, ${prefs.style}.`, at: Date.now() }].slice(-MAX_STORED));
     pending.set({ text: "", refs: {}, secs: {} });
     const profile = profileStore.get();
-    const exclude = [...myCoursesStore.getAll().map((m) => m.courseId), ...reviewsStore.getUserReviews().map((r) => r.courseId)];
+    const exclude = [...myCoursesStore.getAll().map((m) => m.courseId), ...reviewsStore.getMyReviews().map((r) => r.courseId)];
     try {
       const res = await fetch("/api/plan", {
         method: "POST",

@@ -17,6 +17,7 @@ import { fmtAvg } from "@/lib/stats";
 import { showToast } from "@/lib/toast";
 import { pointsStore } from "@/lib/pointsStore";
 import { reactTari } from "@/lib/tariReaction";
+import { isShared } from "@/lib/shared";
 import type { Course, Review } from "@/lib/types";
 import { ReviewFormModal } from "./ReviewForm";
 import { SectionsTable } from "./SectionsTable";
@@ -399,9 +400,13 @@ function ReviewCard({ review: r, helpfulCount, isMarked }: { review: Review; hel
           <button
             type="button"
             aria-pressed={isMarked}
-            onClick={() => {
-              reviewsStore.toggleHelpful(r.id);
-              const pts = pointsStore.toggleVoter(r.id, !isMarked);
+            onClick={async () => {
+              const shared = isShared();
+              const localPts = shared ? 0 : pointsStore.toggleVoter(r.id, !isMarked);
+              const res = await reviewsStore.toggleHelpful(r.id);
+              if (res.error) return showToast(res.error);
+              const pts = shared ? res.points : localPts;
+              if (shared) void pointsStore.hydrate();
               if (pts) {
                 reactTari("proud", 3500);
                 showToast(`+${pts} points for the author: someone found this review helpful.`);
