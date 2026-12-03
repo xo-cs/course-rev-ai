@@ -38,6 +38,7 @@ export async function POST(req: Request) {
       .map((m: { courseId?: unknown; section?: unknown }) => ({ courseId: str(m?.courseId, 200), section: str(m?.section, 10) })),
     userReviews: cleanReviews(body.userReviews),
     latestMessage: messages[messages.length - 1].text,
+    tariName: /^[\p{L} .'-]{0,30} ?Tari$/u.test(str(body.tariName, 40)) ? str(body.tariName, 40) : "Tari",
   };
 
   const encoder = new TextEncoder();

@@ -15,6 +15,8 @@ import { reviewsStore } from "@/lib/reviewsStore";
 import { getUserId } from "@/lib/profileStore";
 import { fmtAvg } from "@/lib/stats";
 import { showToast } from "@/lib/toast";
+import { pointsStore } from "@/lib/pointsStore";
+import { reactTari } from "@/lib/tariReaction";
 import type { Course, Review } from "@/lib/types";
 import { ReviewFormModal } from "./ReviewForm";
 import { SectionsTable } from "./SectionsTable";
@@ -397,7 +399,14 @@ function ReviewCard({ review: r, helpfulCount, isMarked }: { review: Review; hel
           <button
             type="button"
             aria-pressed={isMarked}
-            onClick={() => reviewsStore.toggleHelpful(r.id)}
+            onClick={() => {
+              reviewsStore.toggleHelpful(r.id);
+              const pts = pointsStore.toggleVoter(r.id, !isMarked);
+              if (pts) {
+                reactTari("proud", 3500);
+                showToast(`+${pts} points for the author: someone found this review helpful.`);
+              }
+            }}
             className={`inline-flex h-11 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors ${
               isMarked ? "bg-black text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-black"
             }`}

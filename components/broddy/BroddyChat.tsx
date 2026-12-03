@@ -13,6 +13,7 @@ import { MessageContent } from "./MessageContent";
 import { AgentTrace } from "./AgentTrace";
 import { LiveTari } from "@/components/tari/LiveTari";
 import { clearWelcome, useWelcome } from "@/lib/tariMood";
+import { useTariName } from "@/lib/tariName";
 
 const SHOW_VIA = process.env.NODE_ENV === "development";
 const GAP_MS = 10 * 60 * 1000;
@@ -54,6 +55,7 @@ export function BroddyChat() {
   const dismissed = dismissedContextStore.useValue();
   const focusTick = broddyFocusStore.useValue();
   const welcome = useWelcome();
+  const tariName = useTariName();
   const { openProfile } = useShell();
   const [draft, setDraft] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -150,12 +152,12 @@ export function BroddyChat() {
               <p>{welcome.line.replace(/\*/g, "")}</p>
             ) : needsProfile ? (
               <p>
-                Hey{profile.name ? ` ${profile.name}` : ""}! I&apos;m Tari, your course buddy. I read the course catalog and student reviews so
+                Hey{profile.name ? ` ${profile.name}` : ""}! I&apos;m {tariName}, your course buddy. I read the course catalog and student reviews so
                 you don&apos;t have to. What&apos;s your major and year?
               </p>
             ) : (
               <p>
-                Hi {profile.name || "there"}! Ask me about any course, what students think of it, or whether it fits your timetable.
+                Hi {profile.name || "there"}!{tariName !== "Tari" ? ` ${tariName} here.` : ""} Ask me about any course, what students think of it, or whether it fits your timetable.
               </p>
             )}
           </Bubble>

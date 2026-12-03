@@ -3,6 +3,7 @@
 import type { HTMLAttributes } from "react";
 import { BroddyChat } from "@/components/broddy/BroddyChat";
 import { LiveTari } from "@/components/tari/LiveTari";
+import { useTariName } from "@/lib/tariName";
 import { IconClose, IconDock, IconExpand, IconPanelRight, IconPopOut, IconSettings, IconShrink } from "@/components/ui/Icons";
 import { chatStore } from "@/lib/chatStore";
 import { useShell } from "./ShellContext";
@@ -18,6 +19,7 @@ export function BroddyPanel({
   dragHandleProps?: HTMLAttributes<HTMLElement>;
 }) {
   const { openProfile } = useShell();
+  const tariName = useTariName();
   const messages = chatStore.useMessages();
   const ui = uiStore.useValue();
   const sheet = variant === "sheet";
@@ -34,7 +36,7 @@ export function BroddyPanel({
         <div className={`flex items-center gap-1 pl-4 pr-2 ${sheet ? "h-14" : "h-16"}`}>
           <LiveTari crop="face" size={40} />
           <div className="ml-1.5 min-w-0 flex-1">
-            <h2 className="text-[15px] font-semibold leading-tight">Tari</h2>
+            <h2 className="truncate text-[15px] font-semibold leading-tight">{tariName}</h2>
             <p className="truncate text-xs text-neutral-500">Your AI course buddy</p>
           </div>
           {messages.length > 0 && (

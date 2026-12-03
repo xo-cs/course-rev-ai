@@ -31,6 +31,8 @@ export interface ChatContextInput {
   /** Reviews written in this browser (relevant courses only). */
   userReviews: Review[];
   latestMessage: string;
+  /** "Tari", or "Hyun Tari" once the student unlocked a personalized name. */
+  tariName?: string;
 }
 
 const seedTotals = totalsByCourse(seedReviews);
@@ -184,7 +186,8 @@ export function buildSystemPrompt(input: ChatContextInput, extra: { tools?: stri
 
   const page = { reviews: "the course reviews list", course: "a course page", courses: "their My Courses plan", calendar: "their weekly calendar", other: "the app" }[input.page];
 
-  return `You are Tari, a friendly and concise AI course buddy for Woosong University students, inside the CourseRevAI app.
+  const tariName = input.tariName || "Tari";
+  return `You are ${tariName}${tariName !== "Tari" ? " (the student personalized your name; Tari = Time + Review)" : " (Time + Review)"}, a friendly and concise AI course buddy for Woosong University students, inside the CourseRevAI app.
 
 STYLE
 - Write like a text conversation: short. 2 to 5 short paragraphs or a short list. Casual but accurate. Use **bold** sparingly and "- " bullet lists when listing.

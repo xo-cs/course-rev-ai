@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconSidebar, IconUser } from "@/components/ui/Icons";
 import { profileLabel, profileStore } from "@/lib/profileStore";
+import { pointsStore } from "@/lib/pointsStore";
 import { NAV_ITEMS } from "./navItems";
 import { useShell } from "./ShellContext";
 import { uiStore } from "./uiStore";
@@ -13,6 +14,7 @@ export function LeftNav() {
   const ui = uiStore.useValue();
   const profile = profileStore.useValue();
   const { openProfile } = useShell();
+  const points = pointsStore.usePoints().total;
   const collapsed = ui.navCollapsed;
 
   return (
@@ -77,6 +79,12 @@ export function LeftNav() {
               <span className="block truncate text-sm font-medium">{profile.name || "Demo sign in"}</span>
               <span className="block truncate text-xs text-neutral-500">
                 {profile.program || profile.year ? profileLabel(profile) : "Name, major and year"}
+              </span>
+              <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-black px-2 py-px text-[11px] font-semibold tabular-nums text-white" title="Points for useful reviews. Open your profile for how points work.">
+                <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden>
+                  <path d="M5 0.6l1.3 2.8 3 .4-2.2 2.1.6 3L5 7.4 2.3 8.9l.6-3L.7 3.8l3-.4z" fill="currentColor" />
+                </svg>
+                {points} points
               </span>
             </span>
           )}

@@ -13,6 +13,7 @@ import type { Plan, PlanPrefs } from "./planner";
 import type { ChatEvent, RefCourse, RefSection } from "./tokens";
 import type { TraceStep } from "./trace";
 import { reactTari, reactTariSequence } from "./tariReaction";
+import { getTariName } from "./tariName";
 
 export interface ChatMessage {
   id: string;
@@ -189,6 +190,7 @@ export const chatStore = {
         body: JSON.stringify({
           messages,
           profile: profileStore.get(),
+          tariName: getTariName(),
           page: ctx.page,
           courseId: ctx.courseId ?? null,
           myCourses: myCourses.map((m) => ({ courseId: m.courseId, section: m.section })),

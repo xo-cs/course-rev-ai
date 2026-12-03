@@ -8,6 +8,8 @@ import { cleanProfessor, reviewerMeta } from "@/lib/reviewDisplay";
 import { reviewsStore, type ReviewInput } from "@/lib/reviewsStore";
 import { ALL_TAGS, MAX_REVIEW_CHARS, MAX_TAGS, MIN_REVIEW_CHARS, SEMESTERS } from "@/lib/tags";
 import { showToast } from "@/lib/toast";
+import { pointsStore } from "@/lib/pointsStore";
+import { reactTari } from "@/lib/tariReaction";
 import type { Profile, Review } from "@/lib/types";
 
 export interface ReviewFormCourse {
@@ -18,7 +20,9 @@ export interface ReviewFormCourse {
 
 /** Hook point for AI moderation (Phase 3). Returns the moderation status to store. */
 export type ModerateFn = (input: ReviewInput) => Promise<
-  { status: "ok" | "pending" } | { status: "blocked"; reason: string; suggestion: string }
+  | { status: "pending" }
+  | { status: "ok"; useful?: boolean; specifics?: string[]; usefulnessNote?: string }
+  | { status: "blocked"; reason: string; suggestion: string }
 >;
 
 const allowAll: ModerateFn = async () => ({ status: "ok" });
@@ -176,14 +180,23 @@ function ReviewForm({
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("#moderation-note")?.focus());
       return;
     }
-    reviewsStore.save(input, verdict.status);
+    const saved = reviewsStore.save(input, verdict.status);
+    const award = pointsStore.awardReview(input.courseId, saved.id, verdict);
     onDone();
+    if (award.points) {
+      reactTari("proud", 4500); // points earned: Tari is proud
+      showToast(`+${award.points} points! Useful review: ${(verdict.status === "ok" && verdict.specifics?.slice(0, 3).join(", ")) || "specific details"}.`);
+      return;
+    }
+    const note = verdict.status === "ok" && verdict.usefulnessNote ? ` ${verdict.usefulnessNote}` : "";
     showToast(
       verdict.status === "pending"
-        ? "Posted. It will be double-checked shortly."
-        : existing
-          ? "Your review is updated."
-          : "Thanks! Your review is posted.",
+        ? "Posted. It will be double-checked shortly (points come after the check)."
+        : award.why === "low-effort"
+          ? `Posted. No points this time: add details like workload, exams or teaching style.${note}`
+          : existing
+            ? "Your review is updated."
+            : "Thanks! Your review is posted.",
     );
   }
 
