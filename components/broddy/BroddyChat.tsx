@@ -11,6 +11,7 @@ import { PlanCards, PlanPicker } from "./PlanWidgets";
 import { profileStore } from "@/lib/profileStore";
 import { MessageContent } from "./MessageContent";
 import { AgentTrace } from "./AgentTrace";
+import { MeetingSlots, TeamFinder } from "./TeamFinder";
 import { LiveTari } from "@/components/tari/LiveTari";
 import { clearWelcome, useWelcome } from "@/lib/tariMood";
 import { useTariName } from "@/lib/tariName";
@@ -29,8 +30,8 @@ function pageOf(pathname: string): ChatPage {
 const SUGGESTIONS: Record<ChatPage, string[]> = {
   course: ["Is this course good for me?", "Summarize the reviews", "Compare with a similar course"],
   reviews: ["Plan my semester", "Is this course good for me?", "Summarize the reviews"],
-  courses: ["Plan my semester", "Am I taking too many credits?", "What else should I take?"],
-  calendar: ["Plan my semester", "Do I have clashes?", "Find a course for my free Friday"],
+  courses: ["Plan my semester", "Find a meeting time for my team", "Am I taking too many credits?", "What else should I take?"],
+  calendar: ["Plan my semester", "Do I have clashes?", "Find a meeting time for my team", "Find a course for my free Friday"],
   other: ["What does a Focus course mean?"],
 };
 
@@ -199,6 +200,8 @@ export function BroddyChat() {
                     {m.credits && <CreditsEditor message={m} />}
                     {m.planPicker && <PlanPicker message={m} />}
                     {m.plans && <PlanCards plans={m.plans} />}
+                    {m.teamFinder && <TeamFinder message={m} />}
+                    {m.meeting && <MeetingSlots slots={m.meeting.slots} people={m.meeting.people} />}
                   </Bubble>
                   {SHOW_VIA && m.role === "assistant" && m.via && <p className="ml-2 mt-0.5 text-[10px] text-neutral-400">via {m.via}</p>}
                   {m.role === "user" && messages.indexOf(m) === lastUserIdx && (

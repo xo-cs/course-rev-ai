@@ -17,6 +17,7 @@ import { showToast } from "@/lib/toast";
 import { ClashBanner } from "@/components/calendar/ClashBanner";
 import { GraduationCard } from "./GraduationCard";
 import { PlanButton } from "./PlanButton";
+import { ShareTimetableButton } from "./ShareTimetableButton";
 
 export function MyCourses({ index, programs }: { index: Record<string, CourseSections>; programs: string[] }) {
   const mine = myCoursesStore.useAll();
@@ -65,6 +66,7 @@ export function MyCourses({ index, programs }: { index: Record<string, CourseSec
               View calendar
             </Link>
           )}
+          <ShareTimetableButton />
         </div>
       </header>
 

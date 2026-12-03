@@ -12,6 +12,7 @@ import { ImageCheckError, prepareScreenshot } from "./imageUtils";
 import type { Plan, PlanPrefs } from "./planner";
 import type { ChatEvent, RefCourse, RefSection } from "./tokens";
 import type { TraceStep } from "./trace";
+import type { FreeSlot } from "./groupSchedule";
 import { reactTari, reactTariSequence } from "./tariReaction";
 import { getTariName } from "./tariName";
 
@@ -33,7 +34,14 @@ export interface ChatMessage {
   plans?: Plan[];
   /** Agent steps that produced this reply (collapsible trace above the answer). */
   trace?: TraceStep[];
+  /** "Find a meeting time for my team": teammate picker, then common free slots. */
+  teamFinder?: { done?: boolean };
+  meeting?: { slots: FreeSlot[]; people: string[] };
 }
+
+/** "Find a meeting time for my team", "when can my group meet", "팀플 시간", "время для встречи". */
+export const isTeamMeetingRequest = (t: string) =>
+  /meeting time|time to meet|when can (my|our) (team|group)|team ?meeting|group (project|meeting)|meet with my (team|group)|팀플|팀 회의|모임 시간|встреч[аиу]|время для команды/i.test(t);
 
 /** Parses "Plan my semester, 15 credits, no Friday, balanced". */
 export function parsePlanRequest(text: string): Partial<PlanPrefs> | null {
@@ -162,6 +170,13 @@ export const chatStore = {
   async send(text: string, ctx: { page: ChatPage; courseId?: string | null }) {
     const clean = text.trim();
     if (!clean || pending.get()) return;
+    if (isTeamMeetingRequest(clean)) {
+      history.set((h) => [...h, { id: uid(), role: "user" as const, text: clean, at: Date.now() }].slice(-MAX_STORED));
+      chatStore.say("Let's find a time your whole team is free. Pick teammates (or paste their share codes from My Courses) and I'll compare everyone's timetable in code.", {
+        teamFinder: {},
+      });
+      return;
+    }
     const plan = parsePlanRequest(clean);
     if (plan) {
       history.set((h) => [...h, { id: uid(), role: "user" as const, text: clean, at: Date.now() }].slice(-MAX_STORED));

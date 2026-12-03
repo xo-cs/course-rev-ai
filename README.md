@@ -35,6 +35,10 @@ Points reward useful information, never a good or bad rating (`lib/pointsStore.t
 
 Tari replies in English, Korean or Russian. Profile setting: **Auto** (match the student's message), English, 한국어 or Русский. Course names stay as in the catalog and course chips / Add buttons keep working in every language. The UI stays in English.
 
+## Group project scheduler
+
+Ask Tari "Find a meeting time for my team" (also a suggestion chip on My Courses and Calendar). Pick sample teammates (fictional, with real Spring 2025 sections) or paste teammates' share codes (**Share my timetable** on My Courses copies one; the code contains the timetable itself, nothing is uploaded). Common free windows (Mon–Fri 09:00–20:00, at least 60 minutes) are computed in code (`lib/groupSchedule.ts`), ranked, and each has a downloadable `.ics` invite.
+
 ## MCP server ("Tari anywhere")
 
 `/api/mcp` is a remote, read-only MCP server (Streamable HTTP, [`mcp-handler`](https://www.npmjs.com/package/mcp-handler) 2.x on MCP SDK v2). Tools: `search_courses`, `get_course_reviews`, `check_timetable`, `plan_semester`, `export_timetable_ics`. Stateless: nothing about the caller is stored; `.ics` files come from `/api/ics?s=course:section,...` (the sections live in the URL). Rate limited to 60 requests per minute per IP (in memory, per instance; demo grade). The `/mcp` page shows the URL to copy and how to connect.
