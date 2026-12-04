@@ -5,9 +5,13 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Monochrome only: black, white and neutral (achromatic) grays. */
+/* Monochrome by default: black, white and neutral (achromatic) grays.
+   Warm accents from the poster (design/tari/poster.jpg), used sparingly. Change or revert them here only. */
 :root {
   color-scheme: light;
+  --accent-yellow: #fed86c; /* poster sky */
+  --accent-orange: #fd9f4c; /* poster ground */
+  --accent-yellow-soft: #fff3cf; /* yellow mixed with white, for large backgrounds */
   --hatch: repeating-linear-gradient(135deg, #000 0 1px, transparent 1px 7px);
 }
 

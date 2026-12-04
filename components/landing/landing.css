@@ -20,6 +20,10 @@ html:has(.lp-root) {
   background: #f5f5f5;
 }
 
+.lp-hero {
+  background: var(--accent-yellow-soft);
+}
+
 .lp-card {
   border: 1.5px solid #0a0a0a;
   border-radius: 24px;
