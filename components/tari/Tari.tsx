@@ -28,6 +28,8 @@ export interface TariProps {
   title?: string;
   /** Accessories to wear. Default: the student's own saved look; pass {} for plain Tari. */
   look?: TariLook;
+  /** Show a real time on the clock hands (0-23 hours, minutes). Default: Tari's resting pose. */
+  time?: { h: number; m: number };
 }
 
 const VIEWBOX = { full: "0 0 200 220", face: "18 10 164 172" };
@@ -53,7 +55,7 @@ function Sparkle({ x, y, r, className }: { x: number; y: number; r: number; clas
   );
 }
 
-export function Tari({ mood = "idle", size = 120, crop = "full", className = "", title, look }: TariProps) {
+export function Tari({ mood = "idle", size = 120, crop = "full", className = "", title, look, time }: TariProps) {
   const saved = useTariLook();
   const wear = look ?? saved;
   const vb = VIEWBOX[crop];
@@ -105,8 +107,18 @@ export function Tari({ mood = "idle", size = 120, crop = "full", className = "",
 
         {/* clock hands (behind the eyes, from the nose) */}
         <g transform="translate(100 118)">
-          <Hand className={s.handA} length={58} angle={-138} />
-          <Hand className={s.handB} length={56} angle={-6} />
+          {time ? (
+            <>
+              {/* minute hand long, hour hand short; SVG 0deg points to 3 o'clock */}
+              <Hand className={s.handA} length={64} angle={time.m * 6 - 90} />
+              <Hand className={s.handB} length={52} angle={((time.h % 12) + time.m / 60) * 30 - 90} />
+            </>
+          ) : (
+            <>
+              <Hand className={s.handA} length={58} angle={-138} />
+              <Hand className={s.handB} length={56} angle={-6} />
+            </>
+          )}
         </g>
 
         {/* eyebrows (hidden unless the mood uses them) */}

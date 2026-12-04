@@ -1,0 +1,102 @@
+/* Landing page only. Pure CSS motion; everything stops under prefers-reduced-motion. */
+
+html:has(.lp-root) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+.lp-btn-primary {
+  background: #0a0a0a;
+  color: #fff;
+}
+.lp-btn-primary:hover {
+  background: #262626;
+}
+.lp-btn-outline {
+  border: 1.5px solid #0a0a0a;
+  background: #fff;
+}
+.lp-btn-outline:hover {
+  background: #f5f5f5;
+}
+
+.lp-card {
+  border: 1.5px solid #0a0a0a;
+  border-radius: 24px;
+  background: #fff;
+}
+
+/* Hero Tari: pupils follow --px/--py on mouse devices; a slow look-around on touch screens. */
+.lp-hero-tari {
+  --px: 0px;
+  --py: 0px;
+  display: flex;
+  justify-content: center;
+}
+.lp-hero-tari .tari-body {
+  animation: lp-float 5s ease-in-out infinite;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-hero-tari .tari-pupils {
+    transform: translate(var(--px), var(--py)) !important;
+    transition: transform 90ms linear;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .lp-hero-tari .tari-pupils {
+    animation: lp-look 7s ease-in-out infinite;
+  }
+}
+@keyframes lp-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes lp-look {
+  0%,
+  18% {
+    transform: translate(-3px, -4px);
+  }
+  30%,
+  48% {
+    transform: translate(4px, -2px);
+  }
+  60%,
+  78% {
+    transform: translate(1px, 4px);
+  }
+  90%,
+  100% {
+    transform: translate(-3px, -4px);
+  }
+}
+
+/* "Watch Tari work": steps fade in one by one. */
+.lp-step {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 280ms ease,
+    transform 280ms ease;
+}
+.lp-step-on {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.lp-root) {
+    scroll-behavior: auto;
+  }
+  .lp-hero-tari .tari-body,
+  .lp-hero-tari .tari-pupils {
+    animation: none !important;
+  }
+  .lp-step {
+    transition: none;
+  }
+}

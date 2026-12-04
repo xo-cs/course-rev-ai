@@ -14,7 +14,7 @@ export function QrView() {
 
   useEffect(() => {
     const override = new URLSearchParams(window.location.search).get("url");
-    const target = override || `${window.location.origin}/reviews`;
+    const target = override || `${window.location.origin}/`;
     QRCode.toString(target, { type: "svg", errorCorrectionLevel: "M", margin: 1, color: { dark: "#000000", light: "#ffffff" } })
       .then((s) => {
         setUrl(target);
@@ -23,7 +23,7 @@ export function QrView() {
       .catch(() => setUrl(target));
   }, []);
 
-  const shown = url.replace(/^https?:\/\//, "").replace(/\/reviews$/, "");
+  const shown = url.replace(/^https?:\/\//, "").replace(/\/(reviews)?$/, "");
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-[3vh] bg-white px-6 py-8 text-black">
