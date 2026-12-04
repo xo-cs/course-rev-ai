@@ -59,7 +59,7 @@ export function ReviewFormModal({
             type="submit"
             form={formId}
             disabled={busy}
-            className="h-11 flex-1 rounded-full bg-black px-6 text-[15px] font-medium text-white hover:bg-neutral-800 disabled:opacity-60 sm:flex-none"
+            className="h-11 flex-1 rounded-full btn-primary px-6 text-[15px] font-medium disabled:opacity-60 sm:flex-none"
           >
             {busy ? "Checking…" : existing ? "Save changes" : "Post review"}
           </button>
@@ -235,7 +235,7 @@ function ReviewForm({
                     setText(blocked.suggestion);
                     setBlocked(null);
                   }}
-                  className="h-11 rounded-full bg-black px-4 text-sm font-semibold text-white"
+                  className="h-11 rounded-full btn-primary px-4 text-sm font-semibold"
                 >
                   Use this text
                 </button>

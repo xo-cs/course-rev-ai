@@ -396,7 +396,7 @@ function Details({
         </p>
       )}
       <div className="flex flex-wrap gap-2 pt-1">
-        <Link href={courseHref(item.courseId)} className="inline-flex h-11 items-center rounded-full bg-black px-4 text-sm font-semibold text-white">
+        <Link href={courseHref(item.courseId)} className="inline-flex h-11 items-center rounded-full btn-primary px-4 text-sm font-semibold">
           Course page
         </Link>
         <button type="button" onClick={() => onAsk(item)} className="h-11 rounded-full border border-black px-4 text-sm font-semibold hover:bg-neutral-100">

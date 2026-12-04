@@ -177,7 +177,7 @@ export function CourseDetail({
         <button
           type="button"
           onClick={() => setFormOpen(true)}
-          className="h-12 whitespace-nowrap rounded-full bg-black px-3 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 sm:px-6 sm:text-[15px]"
+          className="h-12 whitespace-nowrap rounded-full btn-primary px-3 text-sm font-semibold transition-colors sm:px-6 sm:text-[15px]"
         >
           {hasMine ? "Edit your review" : "Rate this course"}
         </button>
@@ -314,7 +314,7 @@ function ReviewList({ reviews, onWrite }: { reviews: Review[]; onWrite: () => vo
         <div className="py-14 text-center">
           <p className="text-lg font-semibold">No reviews yet.</p>
           <p className="mt-1 text-sm text-neutral-500">Took this course? Help the next student out.</p>
-          <button type="button" onClick={onWrite} className="mt-4 h-11 rounded-full bg-black px-5 text-sm font-semibold text-white">
+          <button type="button" onClick={onWrite} className="mt-4 h-11 rounded-full btn-primary px-5 text-sm font-semibold">
             Write the first review
           </button>
         </div>

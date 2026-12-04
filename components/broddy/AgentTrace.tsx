@@ -16,7 +16,7 @@ function StatusMark({ status }: { status: TraceStep["status"] }) {
     );
   if (status === "ok")
     return (
-      <span className={`${box} bg-black text-white`} aria-label="passed">
+      <span className={`${box} bg-accent-orange text-black`} aria-label="passed">
         <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden>
           <path d="M2.5 6.2l2.2 2.2 4.8-5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -31,7 +31,7 @@ function StatusMark({ status }: { status: TraceStep["status"] }) {
       </span>
     );
   return (
-    <span className={`${box} border-2 border-dashed border-black bg-white`} aria-label="retrying">
+    <span className={`${box} border-2 border-dashed border-black bg-accent-yellow`} aria-label="retrying">
       <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden>
         <path d="M9.5 4.5A4 4 0 1 0 10 7.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         <path d="M10 1.8v3h-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

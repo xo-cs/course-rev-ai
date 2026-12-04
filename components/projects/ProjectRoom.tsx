@@ -120,7 +120,7 @@ export function ProjectRoom({ code }: { code: string }) {
       <div className="mx-auto max-w-xl px-6 pt-24 text-center">
         <h1 className="text-2xl font-bold">Room not found</h1>
         <p className="mt-2 text-neutral-600">{signedIn ? "Join it with the invite code first." : "Sign in (demo) with the name you used in this room."}</p>
-        <Link href="/projects" className="mt-6 inline-block rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white">
+        <Link href="/projects" className="mt-6 inline-block rounded-full btn-primary px-5 py-2.5 text-sm font-medium">
           Back to Projects
         </Link>
       </div>
@@ -256,7 +256,7 @@ export function ProjectRoom({ code }: { code: string }) {
                           ))}
                         </ul>
                         {!archived && (
-                          <button type="button" onClick={() => void setMeeting(s)} className="mt-2 h-9 rounded-full bg-black px-3 text-xs font-semibold text-white">
+                          <button type="button" onClick={() => void setMeeting(s)} className="mt-2 h-9 rounded-full btn-primary px-3 text-xs font-semibold">
                             Set as team meeting
                           </button>
                         )}
@@ -286,7 +286,7 @@ export function ProjectRoom({ code }: { code: string }) {
                   <Tari mood="idle" size={26} crop="face" />
                 </button>
                 <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Message the team · @Tari find another meeting time" aria-label="Message" className="h-11 min-w-0 flex-1 rounded-full border border-neutral-300 px-4 text-[15px] outline-none focus:border-black" />
-                <button type="submit" disabled={sending || !text.trim()} className="h-11 shrink-0 rounded-full bg-black px-4 text-sm font-semibold text-white disabled:opacity-50">
+                <button type="submit" disabled={sending || !text.trim()} className="h-11 shrink-0 rounded-full btn-primary px-4 text-sm font-semibold disabled:opacity-50">
                   {sending ? "…" : "Send"}
                 </button>
               </div>

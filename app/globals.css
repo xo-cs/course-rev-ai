@@ -3,6 +3,10 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Tailwind names for the accent tokens below (bg-accent-orange etc.). Fills only, always with dark text. */
+  --color-accent-yellow: var(--accent-yellow);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-yellow-soft: var(--accent-yellow-soft);
 }
 
 /* Monochrome by default: black, white and neutral (achromatic) grays.
@@ -12,6 +16,7 @@
   --accent-yellow: #fed86c; /* poster sky */
   --accent-orange: #fd9f4c; /* poster ground */
   --accent-yellow-soft: #fff3cf; /* yellow mixed with white, for large backgrounds */
+  --accent-orange-strong: #f78a2f; /* hover state of orange buttons */
   --hatch: repeating-linear-gradient(135deg, #000 0 1px, transparent 1px 7px);
 }
 
@@ -180,4 +185,27 @@ dialog::backdrop {
 .trace-spin {
   transform-origin: 5px 5px;
   animation: trace-spin 0.9s linear infinite;
+}
+
+/* Accent components. Orange/yellow are only ever fills behind dark text (never text on white).
+   In a layer so utilities like disabled:bg-neutral-300 still win. */
+@layer components {
+  .btn-primary {
+    background-color: var(--accent-orange);
+    color: #0a0a0a;
+    transition: background-color 150ms ease;
+  }
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-orange-strong);
+    }
+  }
+  /* Soft circle behind a large Tari. */
+  .tari-halo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--accent-yellow-soft);
+  }
 }

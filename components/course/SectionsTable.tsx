@@ -92,7 +92,7 @@ function SectionRow({ course, section: s, currentSection }: { course: Course; se
                 previewStore.set({ courseId: course.id, name: course.name, section: s.section, room: s.room, slots: s.slots, professor: s.professor, credits: course.credits, scheduleText: s.schedule_text })
               }
               onBlur={() => previewStore.set(null)}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-black px-4 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center rounded-full btn-primary px-4 text-sm font-semibold transition-colors active:scale-[0.98]"
             >
               {otherAdded ? "Switch to this section" : "Add to My Courses"}
             </button>
@@ -122,7 +122,7 @@ function SectionRow({ course, section: s, currentSection }: { course: Course; se
               ))}
             </ul>
             <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => add(true)} className="h-11 rounded-full bg-black px-4 text-sm font-semibold text-white">
+              <button type="button" onClick={() => add(true)} className="h-11 rounded-full btn-primary px-4 text-sm font-semibold">
                 Add anyway
               </button>
               <button type="button" onClick={() => setPending(null)} className="h-11 rounded-full px-4 text-sm font-medium hover:bg-neutral-100">

@@ -58,7 +58,7 @@ export function AiInsights({ filterKey, stats, weak }: { filterKey: string; stat
           type="button"
           onClick={run}
           disabled={current.loading}
-          className="h-11 rounded-full bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
+          className="h-11 rounded-full btn-primary px-5 text-sm font-semibold disabled:opacity-60"
         >
           {current.loading ? "Analysing…" : d ? "Regenerate" : "Generate report"}
         </button>

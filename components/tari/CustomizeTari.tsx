@@ -30,7 +30,7 @@ export function CustomizeTari() {
   return (
     <section aria-label="Customize Tari" className="rounded-2xl border border-neutral-300 p-4">
       <div className="flex items-start gap-4">
-        <div className="flex size-28 shrink-0 items-center justify-center rounded-2xl bg-neutral-100">
+        <div className="flex size-28 shrink-0 items-center justify-center rounded-2xl bg-accent-yellow-soft">
           <Tari mood={preview ? "happy" : "idle"} size={100} look={shown} title="Tari preview" />
         </div>
         <div className="min-w-0">

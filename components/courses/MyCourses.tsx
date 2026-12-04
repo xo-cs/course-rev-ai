@@ -76,7 +76,7 @@ export function MyCourses({ index, programs }: { index: Record<string, CourseSec
         <div className="mt-6 rounded-2xl border border-dashed border-neutral-300 px-6 py-16 text-center">
           <p className="text-lg font-semibold">No courses yet.</p>
           <p className="mt-1 text-[15px] text-neutral-600">Browse reviews to find some.</p>
-          <Link href="/reviews" className="mt-5 inline-flex h-11 items-center rounded-full bg-black px-5 text-sm font-semibold text-white">
+          <Link href="/reviews" className="mt-5 inline-flex h-11 items-center rounded-full btn-primary px-5 text-sm font-semibold">
             Browse reviews
           </Link>
         </div>

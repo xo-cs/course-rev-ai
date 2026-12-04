@@ -71,7 +71,7 @@ export function AiSummaryCard({ courseId, hasReviews, userReviews }: { courseId:
             type="button"
             onClick={run}
             disabled={current.loading}
-            className="h-11 rounded-full bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
+            className="h-11 rounded-full btn-primary px-5 text-sm font-semibold transition-colors disabled:opacity-60"
           >
             {current.loading ? "Reading reviews…" : current.error ? "Try again" : "Summarize reviews with AI"}
           </button>

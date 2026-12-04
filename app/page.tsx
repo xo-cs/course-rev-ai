@@ -245,7 +245,7 @@ export default function Landing() {
           <div className="flex flex-col items-center rounded-3xl bg-black px-6 py-12 text-center text-white">
             <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">Meet Tari</h2>
             <p className="mt-2 text-neutral-300">No password. Just your name, major and year.</p>
-            <SignInButton programs={programs} variant="outline" label="Meet Tari" className="mt-6 h-12 px-7 text-black" />
+            <SignInButton programs={programs} label="Meet Tari" className="mt-6 h-12 px-7" />
           </div>
         </section>
       </main>

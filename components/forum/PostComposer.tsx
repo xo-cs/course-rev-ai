@@ -98,7 +98,7 @@ export function PostComposer({
       footer={
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs text-neutral-500">Checked by AI before it shows. Points never depend on your rating.</p>
-          <button type="submit" form="forum-compose" disabled={busy || uploading} className="h-11 shrink-0 rounded-full bg-black px-5 text-sm font-semibold text-white disabled:opacity-50">
+          <button type="submit" form="forum-compose" disabled={busy || uploading} className="h-11 shrink-0 rounded-full btn-primary px-5 text-sm font-semibold disabled:opacity-50">
             {busy ? "Checking…" : "Post"}
           </button>
         </div>

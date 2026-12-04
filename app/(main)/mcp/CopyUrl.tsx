@@ -32,7 +32,7 @@ export function CopyUrl() {
             /* clipboard blocked: the field is selectable */
           }
         }}
-        className="h-12 shrink-0 rounded-full bg-black px-6 font-semibold text-white hover:bg-neutral-800"
+        className="h-12 shrink-0 rounded-full btn-primary px-6 font-semibold"
       >
         {copied ? "Copied" : "Copy URL"}
       </button>

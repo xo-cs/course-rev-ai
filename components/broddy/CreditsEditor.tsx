@@ -101,7 +101,7 @@ export function CreditsEditor({ message }: { message: ChatMessage }) {
       <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 p-2">
         {data.status === "draft" && (
           <>
-            <button type="button" onClick={confirm} className="h-10 rounded-full bg-black px-4 font-semibold text-white hover:bg-neutral-800">
+            <button type="button" onClick={confirm} className="h-10 rounded-full btn-primary px-4 font-semibold">
               Confirm and save
             </button>
             <button type="button" onClick={() => setRows([...rows, { name: "", required: 0, earned: 0 }])} className="h-10 rounded-full px-3 font-medium hover:bg-neutral-100">

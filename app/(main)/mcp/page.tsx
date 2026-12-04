@@ -33,7 +33,9 @@ export default function McpPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-8 sm:pt-10">
       <header className="flex items-center gap-4">
-        <Tari size={88} mood="happy" />
+        <span className="tari-halo size-[104px] shrink-0">
+          <Tari size={88} mood="happy" />
+        </span>
         <div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Tari anywhere</h1>
           <p className="mt-1 text-[15px] text-neutral-600">Use Tari&apos;s course tools from any AI app that supports remote MCP servers.</p>

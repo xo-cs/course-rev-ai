@@ -124,10 +124,12 @@ export function WatchTari() {
   const mood: TariMood = shown === 0 ? "idle" : RUN[shown - 1].mood;
   const moodLabel: Record<string, string> = { idle: "ready", thinking: "thinking", worried: "worried", relieved: "relieved", celebrating: "celebrating" };
   return (
-    <div className="lp-card grid gap-5 p-5 sm:grid-cols-[auto_1fr] sm:p-7">
+    <div className="lp-card lp-watch grid gap-5 p-5 sm:grid-cols-[auto_1fr] sm:p-7">
       <div className="flex items-center gap-3 sm:flex-col sm:items-center sm:justify-start sm:pt-2">
-        <Tari mood={mood} size={110} look={{}} title={`Tari is ${moodLabel[mood]}`} />
-        <span className="rounded-full border border-black px-3 py-1 text-xs font-semibold" aria-live="polite">
+        <span className="tari-halo size-[128px] bg-white">
+          <Tari mood={mood} size={104} look={{}} title={`Tari is ${moodLabel[mood]}`} />
+        </span>
+        <span className="rounded-full bg-accent-orange px-3 py-1 text-xs font-semibold text-black" aria-live="polite">
           Tari is {moodLabel[mood]}
         </span>
       </div>
@@ -140,7 +142,7 @@ export function WatchTari() {
             <li
               key={s.text}
               className={`lp-step flex items-start gap-3 rounded-xl border px-3 py-2.5 ${i < shown ? "lp-step-on" : ""} ${still ? "lp-still" : ""} ${
-                s.tone === "fail" ? "border-black border-dashed" : s.tone === "ok" ? "border-black" : "border-neutral-200"
+                s.tone === "fail" ? "border-black border-dashed bg-white" : s.tone === "ok" ? "border-black bg-accent-yellow" : "border-neutral-200 bg-white"
               }`}
               aria-hidden={i < shown ? undefined : true}
             >

@@ -161,7 +161,7 @@ function ProfileForm({ programs, onDone }: { programs: string[]; onDone: () => v
           <button type="button" onClick={onDone} className="h-11 rounded-full px-4 text-[15px] font-medium hover:bg-neutral-100">
             Cancel
           </button>
-          <button type="submit" className="h-11 rounded-full bg-black px-5 text-[15px] font-medium text-white hover:bg-neutral-800">
+          <button type="submit" className="h-11 rounded-full btn-primary px-5 text-[15px] font-medium">
             Save
           </button>
         </div>

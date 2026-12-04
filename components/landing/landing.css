@@ -6,11 +6,11 @@ html:has(.lp-root) {
 }
 
 .lp-btn-primary {
-  background: #0a0a0a;
-  color: #fff;
+  background: var(--accent-orange);
+  color: #0a0a0a;
 }
 .lp-btn-primary:hover {
-  background: #262626;
+  background: var(--accent-orange-strong);
 }
 .lp-btn-outline {
   border: 1.5px solid #0a0a0a;
@@ -36,6 +36,13 @@ html:has(.lp-root) {
   --py: 0px;
   display: flex;
   justify-content: center;
+}
+.lp-hero-tari > svg {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 52%, var(--accent-yellow) 0 58%, transparent 58.5%);
+}
+.lp-watch {
+  background: var(--accent-yellow-soft);
 }
 .lp-hero-tari .tari-body {
   animation: lp-float 5s ease-in-out infinite;

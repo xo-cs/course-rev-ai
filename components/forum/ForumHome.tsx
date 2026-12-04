@@ -87,7 +87,7 @@ export function ForumHome() {
           <IconSearch width={16} height={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-11 w-44 rounded-full border border-neutral-300 pl-9 pr-3 text-sm outline-none focus:border-black" />
         </label>
-        <button type="button" onClick={() => (signedIn ? setComposing(true) : needSignIn())} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-black px-4 text-sm font-semibold text-white">
+        <button type="button" onClick={() => (signedIn ? setComposing(true) : needSignIn())} className="inline-flex h-11 items-center gap-1.5 rounded-full btn-primary px-4 text-sm font-semibold">
           <IconPlus width={16} height={16} />
           {board.kind === "topic" ? "Write a review" : "Ask a question"}
         </button>

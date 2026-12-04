@@ -123,7 +123,7 @@ export function ProjectsHome() {
             <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={field} />
             <span className="mt-1 block text-xs text-neutral-500">After this day the room becomes read-only. Files stay downloadable for 7 days, then they are deleted.</span>
           </label>
-          <button type="submit" disabled={busy} className="h-11 w-full rounded-full bg-black text-sm font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={busy} className="h-11 w-full rounded-full btn-primary text-sm font-semibold disabled:opacity-50">
             Create room
           </button>
         </form>

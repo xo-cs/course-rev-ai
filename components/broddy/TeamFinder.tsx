@@ -97,7 +97,7 @@ export function TeamFinder({ message }: { message: ChatMessage }) {
             </button>
           </div>
           {codeError && <p role="alert" className="font-medium">{codeError}</p>}
-          <button type="button" onClick={find} className="h-10 w-full rounded-full bg-black font-semibold text-white hover:bg-neutral-800">
+          <button type="button" onClick={find} className="h-10 w-full rounded-full btn-primary font-semibold">
             Find common free time
           </button>
         </>
@@ -150,7 +150,7 @@ export function MeetingSlots({ slots, people, team }: { slots: FreeSlot[]; peopl
                 roomDraft.set({ slot: s, team: team ?? [] });
                 router.push("/projects");
               }}
-              className="mt-2 h-10 w-full rounded-full bg-black font-semibold text-white hover:bg-neutral-800"
+              className="mt-2 h-10 w-full rounded-full btn-primary font-semibold"
             >
               Open project room with this time
             </button>

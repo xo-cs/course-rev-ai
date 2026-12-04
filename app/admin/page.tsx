@@ -77,7 +77,7 @@ function Login({ error, configured }: { error: boolean; configured: boolean }) {
               Wrong passcode. Try again.
             </p>
           )}
-          <button type="submit" className="h-12 w-full rounded-full bg-black text-[15px] font-semibold text-white hover:bg-neutral-800">
+          <button type="submit" className="h-12 w-full rounded-full btn-primary text-[15px] font-semibold">
             Sign in
           </button>
           <p className="pt-2 text-xs text-neutral-500">Demo access control only, not real security.</p>

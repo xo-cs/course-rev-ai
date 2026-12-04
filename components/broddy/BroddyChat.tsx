@@ -153,7 +153,9 @@ export function BroddyChat() {
         {/* Empty chat: big Tari */}
         {messages.length === 0 && !pending && (
           <div className="mb-4 mt-2 flex flex-col items-center text-center">
-            <LiveTari size={132} title="Tari" />
+            <span className="tari-halo size-[156px]">
+              <LiveTari size={132} title="Tari" />
+            </span>
           </div>
         )}
         {/* Greeting (not stored) */}
@@ -213,7 +215,7 @@ export function BroddyChat() {
                     {m.teamFinder && <TeamFinder message={m} />}
                     {m.meeting && <MeetingSlots slots={m.meeting.slots} people={m.meeting.people} team={m.meeting.team} />}
                     {m.ics && (
-                      <a href={m.ics.href} download className="mt-2 flex h-10 items-center justify-center gap-2 rounded-full bg-black px-4 text-[13px] font-semibold text-white hover:bg-neutral-800">
+                      <a href={m.ics.href} download className="mt-2 flex h-10 items-center justify-center gap-2 rounded-full btn-primary px-4 text-[13px] font-semibold">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                           <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
                         </svg>
@@ -234,7 +236,9 @@ export function BroddyChat() {
         {/* Welcome back (with history): big sleepy / sad Tari, then a friendly line */}
         {welcome && messages.length > 0 && !pending && (
           <div className="my-4 flex animate-fade-up flex-col items-center gap-2 text-center">
-            <LiveTari size={112} title="Tari" />
+            <span className="tari-halo size-[136px]">
+              <LiveTari size={112} title="Tari" />
+            </span>
             <p className="max-w-[18rem] rounded-[18px] bg-neutral-100 px-3.5 py-2 text-[15px] leading-[1.4]">{welcome.line.replace(/\*/g, "")}</p>
           </div>
         )}
@@ -258,7 +262,7 @@ export function BroddyChat() {
             </p>
             <p className="mt-2 rounded-lg bg-neutral-100 px-2.5 py-1.5 font-medium">Tip: Blur or crop your student ID before uploading.</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={() => fileRef.current?.click()} className="h-10 rounded-full bg-black px-4 font-semibold text-white hover:bg-neutral-800">
+              <button type="button" onClick={() => fileRef.current?.click()} className="h-10 rounded-full btn-primary px-4 font-semibold">
                 Choose image
               </button>
               <button type="button" onClick={useDemoScreenshot} className="h-10 rounded-full border border-neutral-300 px-3.5 font-medium hover:border-black">
@@ -345,7 +349,7 @@ export function BroddyChat() {
             <button
               type="submit"
               disabled={!draft.trim() || Boolean(pending)}
-              className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-black text-white transition-opacity disabled:bg-neutral-300"
+              className="mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-full btn-primary transition-opacity disabled:bg-neutral-300"
               aria-label="Send"
             >
               <IconArrowUp width={16} height={16} />

@@ -134,7 +134,7 @@ export function AppShell({ children, programs }: { children: ReactNode; programs
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 flex size-14 items-center justify-center gap-2 rounded-full bg-black text-sm font-medium text-white shadow-lg transition-transform active:scale-95 sm:h-12 sm:w-auto sm:pl-2 sm:pr-4 md:bottom-6 lg:hidden"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 flex size-14 items-center justify-center gap-2 rounded-full btn-primary text-sm font-medium shadow-lg transition-transform active:scale-95 sm:h-12 sm:w-auto sm:pl-2 sm:pr-4 md:bottom-6 lg:hidden"
           aria-label="Open Tari chat"
         >
           <span className="flex size-[34px] items-center justify-center rounded-full bg-white"><LiveTari crop="face" size={30} /></span>

@@ -65,7 +65,7 @@ export function PlanPicker({ message }: { message: ChatMessage }) {
             chatStore.updateMessage(message.id, { planPicker: { ...p, done: true } });
             void chatStore.buildPlans(p as PlanPrefs);
           }}
-          className="h-10 w-full rounded-full bg-black font-semibold text-white disabled:bg-neutral-300"
+          className="h-10 w-full rounded-full btn-primary font-semibold disabled:bg-neutral-300"
         >
           {ready ? "Build my plans" : "Pick all three"}
         </button>
@@ -181,7 +181,7 @@ export function PlanCards({ plans }: { plans: Plan[] }) {
             {confirming === plan.id ? (
               <div className="mt-2 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
                 <p className="w-full text-neutral-700">You already have courses in My Courses. Replace them or keep them?</p>
-                <button type="button" onClick={() => accept(plan, "replace")} className="h-10 rounded-full bg-black px-3.5 font-semibold text-white">
+                <button type="button" onClick={() => accept(plan, "replace")} className="h-10 rounded-full btn-primary px-3.5 font-semibold">
                   Replace my courses
                 </button>
                 <button type="button" onClick={() => accept(plan, "keep")} className="h-10 rounded-full border border-black px-3.5 font-semibold">
@@ -199,7 +199,7 @@ export function PlanCards({ plans }: { plans: Plan[] }) {
                   if (myCoursesStore.getAll().length) setConfirming(plan.id);
                   else accept(plan, "replace");
                 }}
-                className="mt-2 h-10 w-full rounded-full bg-black font-semibold text-white hover:bg-neutral-800"
+                className="mt-2 h-10 w-full rounded-full btn-primary font-semibold"
               >
                 Accept Plan {plan.id}
               </button>

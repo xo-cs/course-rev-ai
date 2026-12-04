@@ -96,7 +96,7 @@ export function ForumThread({ id }: { id: string }) {
       <div className="mx-auto max-w-xl px-6 pt-24 text-center">
         <h1 className="text-2xl font-bold">This post isn&apos;t available</h1>
         <p className="mt-2 text-neutral-600">It may have been removed by the moderators.</p>
-        <Link href="/forum" className="mt-6 inline-block rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white">
+        <Link href="/forum" className="mt-6 inline-block rounded-full btn-primary px-5 py-2.5 text-sm font-medium">
           Back to the forum
         </Link>
       </div>
@@ -264,7 +264,7 @@ export function ForumThread({ id }: { id: string }) {
           ) : (
             <span className="text-xs text-neutral-500">{post.tariAnswered ? "Tari already answered in this thread." : ""}</span>
           )}
-          <button type="submit" disabled={busy || text.trim().length < 2} className="h-11 rounded-full bg-black px-5 text-sm font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={busy || text.trim().length < 2} className="h-11 rounded-full btn-primary px-5 text-sm font-semibold disabled:opacity-50">
             {busy ? "Checking…" : "Reply"}
           </button>
         </div>

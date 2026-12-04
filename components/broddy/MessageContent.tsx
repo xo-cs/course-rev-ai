@@ -191,7 +191,7 @@ function AddChip({ course, sec }: { course: RefCourse; sec: RefSection }) {
         </span>
       ) : confirm ? (
         <span className="mt-2 flex flex-wrap gap-1.5">
-          <button type="button" onClick={add} className="h-10 rounded-full bg-black px-3 font-semibold text-white">
+          <button type="button" onClick={add} className="h-10 rounded-full btn-primary px-3 font-semibold">
             Add anyway
           </button>
           <button type="button" onClick={() => setConfirm(false)} className="h-10 rounded-full px-3 font-medium hover:bg-neutral-100">
@@ -206,7 +206,7 @@ function AddChip({ course, sec }: { course: RefCourse; sec: RefSection }) {
           onFocus={preview}
           onBlur={clear}
           onClick={() => (clashes.length ? setConfirm(true) : add())}
-          className="mt-2 inline-flex h-10 items-center rounded-full bg-black px-3.5 font-semibold text-white transition-colors hover:bg-neutral-800"
+          className="mt-2 inline-flex h-10 items-center rounded-full btn-primary px-3.5 font-semibold transition-colors"
         >
           {otherSection ? `Switch to section ${sec.section}` : "Add to My Courses"}
         </button>

@@ -310,7 +310,7 @@ export function ReviewsBrowser({
             <button
               type="button"
               onClick={() => setSheetOpen(false)}
-              className="h-12 flex-1 rounded-full bg-black text-[15px] font-medium text-white"
+              className="h-12 flex-1 rounded-full btn-primary text-[15px] font-medium"
             >
               Show {results.length} course{results.length === 1 ? "" : "s"}
             </button>

@@ -13,7 +13,7 @@ export function PlanButton({ className = "" }: { className?: string }) {
         openBroddy();
         chatStore.startPlanning();
       }}
-      className={`inline-flex h-11 items-center rounded-full bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800 ${className}`}
+      className={`inline-flex h-11 items-center rounded-full btn-primary px-5 text-sm font-semibold ${className}`}
     >
       Plan my semester
     </button>
